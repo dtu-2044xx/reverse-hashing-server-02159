@@ -6,22 +6,27 @@
 #include <sys/types.h>
 
 #include <netinet/in.h>
+
+#include <pthread.h>
+
 #include "initialize_network.c"
-#include "openssl/sha.h"
 
-
- 
 int main() {
-
-    int server_socket = initialize_network();
+   printf("starting... \n");
+    
     
     //create listener thread
     pthread_t network_listener;
-    pthreat_create(&network_listener,NULL,listen(server_socket),NULL);
-   
+    printf("starting... \n");
     
-    // Close the socket
-    close(server_socket);
-
+    pthread_create(&network_listener,NULL,listen1,NULL);
+    printf("starting... \n");
+    
+    while(1){
+        
+    }
+    pthread_join(network_listener,NULL);
+    printf("starting... \n");
+    
     return 0;
 }
