@@ -1,47 +1,21 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <unistd.h>
+#include <string.h>
+#include <openssl/sha.h>
 
-#include <sys/socket.h>
-#include <sys/types.h>
-
-#include <netinet/in.h>
-
-#include "openssl/sha.h"
+#include "bruteforce.h"
 
 int main() {
-
-    char *ip = "192.168.101.10";
-
-    // Create server socket
-    int server_socket = socket(AF_INET, SOCK_STREAM, 0);
-
-    // Define the server address
-    struct sockaddr_in server_address;
-    server_address.sin_family = AF_INET;
-    server_address.sin_port = htons(9002);
-    server_address.sin_addr.s_addr = inet_addr(ip);
-
-    // Bind the socket to our specified IP and port
-    bind(server_socket, (struct sockaddr*) &server_address, sizeof(server_address));
-
-    listen(server_socket, 1);
-
-    int client_socket = accept(server_socket, NULL, NULL);
-
-    // Send message
-    char server_message[256];// = "You have reached the server";
-    sha256(10,server_message);
-    send(client_socket, server_message, sizeof(server_message), 0);
-
-    // Receive data from client
-    recv(client_socket, &server_message, sizeof(server_message), 0);
-
-    // Print the data
-    printf("The client sent: %s\n", server_message);
-
-    // Close the socket
-    close(server_socket);
+    uint8_t recvHash[32];
+    uint64_t start = 1;
+    uint64_t end = 18446744073709551615u;
+    uint64_t var = (uint64_t) 11037; // Choose value to hash
+    unsigned char value[sizeof(var)];
+    memcpy(value, &var, sizeof(var));
+    SHA256(value, sizeof(value), recvHash);
+    uint64_t answer = bruteforce(recvHash, start, end);
+    printf("%ld\n", answer);
 
     return 0;
 }
