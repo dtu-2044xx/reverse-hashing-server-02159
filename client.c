@@ -7,9 +7,10 @@
 #include <sys/types.h>
 
 #include <netinet/in.h>
+int inet_addr();
 
 int main() {
-
+    
     char *ip = "192.168.101.10";
 
     // Create a socket
