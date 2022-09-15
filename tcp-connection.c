@@ -13,7 +13,7 @@ int initialize_network(){
     // Define the server address
     struct sockaddr_in server_address;
     server_address.sin_family = AF_INET;
-    server_address.sin_port = htons(9002);
+    server_address.sin_port = htons(5003);
     server_address.sin_addr.s_addr = inet_addr(ip);
 
     // Bind the socket to our specified IP and port
