@@ -1,6 +1,8 @@
 #include "event-handler.h"
 
 uint64_t bruteforce();
+int return_to_network();
+int send_response();
 
 int network_package_recieved1(char message[PACKET_REQUEST_SIZE]) {
     
