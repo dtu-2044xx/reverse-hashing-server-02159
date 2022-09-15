@@ -13,10 +13,10 @@
 
 #include "event-handler.h"
 #include "tcp-connection.h"
+#include "bruteforce.h"
 
 int main() {
    printf("starting... \n");
-    
     
     //create listener thread
     pthread_t network_listener;

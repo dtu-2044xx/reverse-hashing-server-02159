@@ -21,6 +21,7 @@ int initialize_network(){
     printf("Connection establised \n");
     return server_socket;
 }
+int client_socket;
 void *listen1(void *vargp){
     printf("Starting listener \n");
     int server_socket = initialize_network();
@@ -29,18 +30,18 @@ void *listen1(void *vargp){
         printf("waiting for input \n");
         listen(server_socket, 1);
 
-        int client_socket = accept(server_socket, NULL, NULL);
-        // Send message
-        char server_message[256] = "You have reached the server \n";
-        //sha256(10,server_message);
-        send(client_socket, server_message, sizeof(server_message), 0);
+        client_socket = accept(server_socket, NULL, NULL);
 
         // Receive data from client
-        recv(client_socket, &server_message, sizeof(server_message), 0);
+        char recvMsg[PACKET_REQUEST_SIZE];
+        recv(client_socket, &recvMsg, PACKET_REQUEST_SIZE, 0);
 
-        // Print the data
-        //printf("The client sent: %s\n", server_message);
-        network_package_recieved1(server_message);
+        network_package_recieved1(recvMsg);
     }
     return NULL;
+}
+
+void send_response(uint64_t answer) {
+    uint64_t msg = htobe64(answer);
+    send(client_socket, &msg, sizeof(msg),0);
 }
