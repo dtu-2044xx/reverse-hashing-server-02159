@@ -1,14 +1,7 @@
-#include <stdio.h>
-#include <stdlib.h>
-#include <unistd.h>
-
-#include <sys/socket.h>
-#include <sys/types.h>
-
-#include <netinet/in.h>
-#include "Event_Handler.c"
+#include "tcp-connection.h"
 
 int inet_addr();
+int network_package_recieved1();
 
 int initialize_network(){
     printf("initializing network connection \n");

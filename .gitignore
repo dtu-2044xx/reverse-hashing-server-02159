@@ -4,3 +4,4 @@
 # C related files
 *.o
 server
+*.out

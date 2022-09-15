@@ -11,7 +11,8 @@
 
 #include <pthread.h>
 
-#include "initialize_network.c"
+#include "event-handler.h"
+#include "tcp-connection.h"
 
 int main() {
    printf("starting... \n");
