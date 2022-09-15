@@ -1,6 +1,6 @@
 output: server.o bruteforce.o
-	gcc server.c event-handler.c tcp-connection.c -o server.out -pthread
-	gcc client.c -o client.out
+	gcc server.c event-handler.c tcp-connection.c bruteforce.c -o server.out -pthread -lssl -lcrypto
+	gcc client.c -o client.out -lssl -lcrypto
 
 main.o: server.c
 	gcc -c server.c
@@ -15,4 +15,4 @@ tcp-connection.o: tcp-connection.c tcp-connection.h
 	gcc -c tcp-connection.c
 
 clean:
-	rm *.o *.out server
+	rm *.o *.out
