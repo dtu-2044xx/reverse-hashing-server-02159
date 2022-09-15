@@ -1,1 +1,6 @@
+# Vagrant file
 .vagrant
+
+# C related files
+*.o
+server
