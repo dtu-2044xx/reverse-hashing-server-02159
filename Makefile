@@ -18,3 +18,8 @@ parse-request.o: parse-request.c parse-request.h
 
 clean:
 	rm *.o *.out
+
+test:
+	server.out & ./run-client.sh > tests/output.txt
+	killall server.out
+	./tests/test.sh
