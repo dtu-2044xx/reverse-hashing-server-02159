@@ -1,8 +1,7 @@
-output: server.o bruteforce.o
+output: server.o bruteforce.o event-handler.o tcp-connection.o
 	gcc server.c event-handler.c tcp-connection.c bruteforce.c -o server.out -pthread -lssl -lcrypto
-	gcc client.c -o client.out -lssl -lcrypto
 
-main.o: server.c
+server.o: server.c
 	gcc -c server.c
 
 bruteforce.o: bruteforce.c bruteforce.h
