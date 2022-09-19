@@ -1,3 +1,5 @@
 #include "includes.h"
 
-int network_package_recieved1(char message[PACKET_REQUEST_SIZE]);
+void *event_handle(void *ptr);
+int gotMessage(char message[PACKET_REQUEST_SIZE]);
+int network_package_recieved1(char message[PACKET_REQUEST_SIZE]); 

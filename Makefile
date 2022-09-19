@@ -1,5 +1,5 @@
 output: server.o bruteforce.o event-handler.o tcp-connection.o
-	gcc server.c event-handler.c tcp-connection.c bruteforce.c -o server.out -pthread -lssl -lcrypto
+	gcc server.c event-handler.c tcp-connection.c bruteforce.c -o server.out -lpthread -lssl -lcrypto
 
 server.o: server.c
 	gcc -c server.c

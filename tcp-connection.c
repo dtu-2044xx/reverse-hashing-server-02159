@@ -1,5 +1,7 @@
 #include "tcp-connection.h"
 
+
+int gotMessage(char message[PACKET_REQUEST_SIZE]);
 int inet_addr();
 int network_package_recieved1();
 
@@ -26,8 +28,9 @@ void *listen1(void *vargp){
     printf("Starting listener \n");
     int server_socket = initialize_network();
     //main program loop
+     printf("waiting for input \n");
     while (1){
-        printf("waiting for input \n");
+       
         listen(server_socket, 1);
 
         client_socket = accept(server_socket, NULL, NULL);
@@ -35,13 +38,16 @@ void *listen1(void *vargp){
         // Receive data from client
         char recvMsg[PACKET_REQUEST_SIZE];
         recv(client_socket, &recvMsg, PACKET_REQUEST_SIZE, 0);
+        printf("Package revieced \n");
+        gotMessage(recvMsg);
 
-        network_package_recieved1(recvMsg);
+       
     }
     return NULL;
 }
 
 void send_response(uint64_t answer) {
+    printf("send a package \n");
     uint64_t msg = htobe64(answer);
     send(client_socket, &msg, sizeof(msg),0);
 }
