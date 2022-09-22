@@ -3,7 +3,7 @@
 short listIsEmpty = 1;
 struct node *head;
 
-void insert(uint8_t hash[], uint64_t start, uint64_t end, uint8_t priority) {
+void insert(uint8_t hash[], uint64_t start, uint64_t end, uint8_t priority, int socket) {
     struct node *newNode = (struct node*) malloc(sizeof(struct node));
     // define the fields of the new node
     for (int i = 0; i < SHA256_DIGEST_LENGTH; i++) {
@@ -12,6 +12,7 @@ void insert(uint8_t hash[], uint64_t start, uint64_t end, uint8_t priority) {
     (*newNode).start = start;
     (*newNode).end = end;
     (*newNode).urgency = start <= end ? (end - (start - 1)) / (priority + 1) : (start - (end - 1)) / (priority + 1); // the smaller the priority, the more important it is to solve the request fast. Adding one to priority in case it is zero
+    (*newNode).socket=socket;
     // if list is empty, set the new node as the head
     if (listIsEmpty) {
         printf("I'm the only element, so I'm the head.\n");

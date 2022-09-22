@@ -3,6 +3,7 @@
 #include "parse-request.h"
 
 uint64_t bruteforce();
+int test_amount_package=0;
 int return_to_network();
 int send_response();
 char * MESSAGE;
@@ -42,29 +43,42 @@ int gotMessage(char message[PACKET_REQUEST_SIZE], int socket){
 }
 
 int network_package_recieved1(char message[PACKET_REQUEST_SIZE],int socket) {
+    if (test_amount_package<10){
     
-    pthread_mutex_unlock(&message_revieved_lock);
-
     struct request_parameters req = parse_request(message);
     // make sure everything works if there are multiple things in the priority queue
-    insert(req.hash, req.start, req.end, req.priority);
-    struct node *node = NULL;
-    getFirstElement(&node);
+    printf("queueing \n");
+    insert(req.hash, req.start, req.end, req.priority, socket);
+    test_amount_package++;
+   
+    printf("Done queueing: %d \n",test_amount_package);
+    } 
+    pthread_mutex_unlock(&message_revieved_lock);
+    printf("unlocked \n");
+    if (test_amount_package==10) {
+        for (int j=0 ; j<10;j++){
+            struct node *node = NULL;    
+            getFirstElement(&node);
     
-    if (node == NULL)
-        printf("Node is NULL.\n");
-    else {
-        uint64_t answer = bruteforce((*node).hash, (*node).start, (*node).end);
+            if (node == NULL) printf("Node is NULL.\n");
+            else {
+                uint64_t answer = bruteforce((*node).hash, (*node).start, (*node).end);
     //     // printf("Freeing node.\n");
     //     // printf("node: %p\n", node);
     //     // printf("(*node).start: %lu\n", (*node).start);
-        free(node);
+                printf("urgency: %lu \n",(*node).urgency);
+                socket=(*node).socket;
+                free(node);
     //     // printf("Node freed.\n");
     //     // printf("node: %p\n", node);
     //     // printf("(*node).start: %lu\n", (*node).start); // why can this still be accessed? Shouldn't it have been freed?
 
-        return_to_network(answer,socket);
+                return_to_network(answer,socket);
+            }
+        }
+        test_amount_package=0;
     }
+    printf("returning to wait state \n");
     return 0;
 }
 
