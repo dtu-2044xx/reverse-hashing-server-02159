@@ -1,9 +1,10 @@
 #include "tcp-connection.h"
+#include <sys/socket.h>
+#include <netinet/in.h>
+#include <stdio.h>
+#include "event-handler.h"
 
-
-int gotMessage(char message[PACKET_REQUEST_SIZE]);
 int inet_addr();
-int network_package_recieved1();
 
 int initialize_network(){
     printf("initializing network connection \n");

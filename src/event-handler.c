@@ -1,16 +1,19 @@
+#include <pthread.h>
+
 #include "event-handler.h"
+#include "bruteforce.h"
 #include "parse-request.h"
+#include "tcp-connection.h"
 
-
-uint64_t bruteforce();
-int return_to_network();
-int send_response();
 char * MESSAGE;
 pthread_mutex_t message_revieved_lock = PTHREAD_MUTEX_INITIALIZER;
 pthread_cond_t message_recieved_cond = PTHREAD_COND_INITIALIZER;
 int message_initialized =0;
 
- 
+int return_to_network(uint64_t answer) {
+    send_response(answer);
+}
+
 void *event_handle(void * ptr){
     while(1){
     
@@ -48,8 +51,4 @@ int network_package_recieved1(char message[PACKET_REQUEST_SIZE]) {
     return_to_network(answer);
 
     return 0;
-}
-
-int return_to_network(uint64_t answer) {
-    send_response(answer);
 }

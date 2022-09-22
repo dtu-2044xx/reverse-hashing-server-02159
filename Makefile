@@ -1,25 +1,29 @@
-output: server.o bruteforce.o event-handler.o tcp-connection.o parse-request.o
-	gcc server.c event-handler.c tcp-connection.c bruteforce.c parse-request.c -o server.out -lpthread -lssl -lcrypto
+LIBS =  -lpthread -lssl -lcrypto
+OUTPUT = server
+OBJS = obj/server.o obj/bruteforce.o obj/event-handler.o obj/tcp-connection.o obj/parse-request.o
 
-server.o: server.c
-	gcc -c server.c
+$(OUTPUT): $(OBJS)
+	gcc $(OBJS) -o $@ $(LIBS)
 
-bruteforce.o: bruteforce.c bruteforce.h
-	gcc -c bruteforce.c
+obj/server.o: src/server.c
+	gcc -c src/server.c -o $@
 
-event-handler.o: event-handler.c event-handler.h
-	gcc -c event-handler.c
+obj/bruteforce.o: src/bruteforce.c src/bruteforce.h
+	gcc -c src/bruteforce.c -o $@
 
-tcp-connection.o: tcp-connection.c tcp-connection.h
-	gcc -c tcp-connection.c
+obj/event-handler.o: src/event-handler.c src/event-handler.h
+	gcc -c src/event-handler.c -o $@
 
-parse-request.o: parse-request.c parse-request.h
-	gcc -c parse-request.c
+obj/tcp-connection.o: src/tcp-connection.c src/tcp-connection.h
+	gcc -c src/tcp-connection.c -o $@
+
+obj/parse-request.o: src/parse-request.c src/parse-request.h
+	gcc -c src/parse-request.c -o $@
 
 clean:
-	rm *.o *.out
+	rm obj/* server
 
 test:
-	server.out & ./run-client.sh > tests/output.txt
-	killall server.out
+	server & ./run-client.sh > tests/output.txt
+	killall server
 	./tests/test.sh

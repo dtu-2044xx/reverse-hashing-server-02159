@@ -1,4 +1,5 @@
-#include "includes.h"
+#include <stdint.h>
+#include "messages.h"
 
 struct request_parameters {
     uint8_t hash[32];

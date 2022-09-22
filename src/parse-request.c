@@ -1,3 +1,5 @@
+#include <string.h>
+
 #include "parse-request.h"
 
 struct request_parameters parse_request(char request[PACKET_REQUEST_SIZE]) {

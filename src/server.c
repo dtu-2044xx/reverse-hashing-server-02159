@@ -1,21 +1,7 @@
-#include <stdio.h>
-#include <stdlib.h>
-#include <unistd.h>
-#include <string.h>
-#include <openssl/sha.h>
-
-#include <sys/socket.h>
-#include <sys/types.h>
-
-#include <netinet/in.h>
-
 #include <pthread.h>
-
-
-#include "tcp-connection.h"
-#include "bruteforce.h"
 #include "event-handler.h"
-
+#include "tcp-connection.h"
+#include <stdio.h>
 
 int main() {
    printf("starting... \n");
