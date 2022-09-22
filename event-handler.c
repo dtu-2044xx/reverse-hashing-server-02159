@@ -6,12 +6,13 @@ uint64_t bruteforce();
 int return_to_network();
 int send_response();
 char * MESSAGE;
+int incomming_socket;
 pthread_mutex_t message_revieved_lock = PTHREAD_MUTEX_INITIALIZER;
 pthread_cond_t message_recieved_cond = PTHREAD_COND_INITIALIZER;
 int message_initialized =0;
 
  
-void *event_handle(void * ptr){
+void *event_handle(void * ptr,int socket){
     while(1){
     
         pthread_mutex_lock(&message_revieved_lock);
@@ -20,17 +21,18 @@ void *event_handle(void * ptr){
         }
     
         
-        network_package_recieved1(MESSAGE);
+        network_package_recieved1(MESSAGE, incomming_socket);
         message_initialized=0;
         
     }
 }
 
-int gotMessage(char message[PACKET_REQUEST_SIZE]){
+int gotMessage(char message[PACKET_REQUEST_SIZE], int socket){
     
     pthread_mutex_lock(&message_revieved_lock);
    
     MESSAGE=message;
+    incomming_socket=socket;
 
     message_initialized=1;
 
@@ -39,17 +41,17 @@ int gotMessage(char message[PACKET_REQUEST_SIZE]){
     pthread_mutex_unlock(&message_revieved_lock);
 }
 
-int network_package_recieved1(char message[PACKET_REQUEST_SIZE]) {
+int network_package_recieved1(char message[PACKET_REQUEST_SIZE],int socket) {
     
       pthread_mutex_unlock(&message_revieved_lock);
 
     struct request_parameters req = parse_request(message);
     uint64_t answer = bruteforce(req.hash, req.start, req.end);
-    return_to_network(answer);
+    return_to_network(answer,socket);
 
     return 0;
 }
 
-int return_to_network(uint64_t answer) {
-    send_response(answer);
+int return_to_network(uint64_t answer,int socket) {
+    send_response(answer, socket);
 }
