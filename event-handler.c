@@ -1,4 +1,5 @@
 #include "event-handler.h"
+#include "priority-queue.h"
 
 uint64_t bruteforce();
 int return_to_network();
@@ -17,8 +18,24 @@ int network_package_recieved1(char message[PACKET_REQUEST_SIZE]) {
     memcpy(&end, (message+PACKET_REQUEST_END_OFFSET), sizeof(uint64_t));
     end = be64toh(end);
     
-    uint64_t answer = bruteforce(hash, start, end);
-    return_to_network(answer);
+    // make sure everything works if there are multiple things in the priority queue
+    insert(hash, start, end, 5);
+    struct node *node = NULL;
+    getFirstElement(&node);
+    if (node == NULL)
+        printf("Node is NULL.\n");
+    else {
+        uint64_t answer = bruteforce((*node).hash, (*node).start, (*node).end);
+        // printf("Freeing node.\n");
+        // printf("node: %p\n", node);
+        // printf("(*node).start: %lu\n", (*node).start);
+        free(node);
+        // printf("Node freed.\n");
+        // printf("node: %p\n", node);
+        // printf("(*node).start: %lu\n", (*node).start); // why can this still be accessed? Shouldn't it have been freed?
+
+        return_to_network(answer);
+    }
     return 1;
 }
 
