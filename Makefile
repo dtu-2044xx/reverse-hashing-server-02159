@@ -1,8 +1,7 @@
-output: server.o bruteforce.o
-	gcc server.c priority-queue.c event-handler.c tcp-connection.c bruteforce.c -o server.out -pthread -lssl -lcrypto
-	gcc client.c -o client.out -lssl -lcrypto
+output: server.o bruteforce.o event-handler.o tcp-connection.o parse-request.o
+	gcc server.c event-handler.c tcp-connection.c priority-queue.c bruteforce.c parse-request.c -o server.out -lpthread -lssl -lcrypto
 
-main.o: server.c
+server.o: server.c
 	gcc -c server.c
 
 bruteforce.o: bruteforce.c bruteforce.h
@@ -16,6 +15,14 @@ tcp-connection.o: tcp-connection.c tcp-connection.h
 
 priority-queue.o: priority-queue.c priority-queue.h
 	gcc -c priority-queue.c
+	
+parse-request.o: parse-request.c parse-request.h
+	gcc -c parse-request.c
 
 clean:
 	rm *.o *.out
+
+test:
+	server.out & ./run-client.sh > tests/output.txt
+	killall server.out
+	./tests/test.sh

@@ -1,0 +1,2 @@
+# Forcing the .sh files to be in LF EOL.
+*.sh               eol=lf
