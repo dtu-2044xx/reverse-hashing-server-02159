@@ -1,6 +1,6 @@
 #include "event-handler.h"
+#include "priority-queue.h"
 #include "parse-request.h"
-
 
 uint64_t bruteforce();
 int return_to_network();
@@ -43,12 +43,28 @@ int gotMessage(char message[PACKET_REQUEST_SIZE], int socket){
 
 int network_package_recieved1(char message[PACKET_REQUEST_SIZE],int socket) {
     
-      pthread_mutex_unlock(&message_revieved_lock);
+    pthread_mutex_unlock(&message_revieved_lock);
 
     struct request_parameters req = parse_request(message);
-    uint64_t answer = bruteforce(req.hash, req.start, req.end);
-    return_to_network(answer,socket);
+    // make sure everything works if there are multiple things in the priority queue
+    insert(req.hash, req.start, req.end, req.priority);
+    struct node *node = NULL;
+    getFirstElement(&node);
+    
+    if (node == NULL)
+        printf("Node is NULL.\n");
+    else {
+        uint64_t answer = bruteforce((*node).hash, (*node).start, (*node).end);
+    //     // printf("Freeing node.\n");
+    //     // printf("node: %p\n", node);
+    //     // printf("(*node).start: %lu\n", (*node).start);
+        free(node);
+    //     // printf("Node freed.\n");
+    //     // printf("node: %p\n", node);
+    //     // printf("(*node).start: %lu\n", (*node).start); // why can this still be accessed? Shouldn't it have been freed?
 
+        return_to_network(answer,socket);
+    }
     return 0;
 }
 
