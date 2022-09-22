@@ -6,3 +6,6 @@
 server
 *.out
 client
+
+# Test output file
+tests/output.txt
