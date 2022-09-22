@@ -2,7 +2,6 @@
 #include "priority-queue.h"
 #include "parse-request.h"
 
-
 uint64_t bruteforce();
 int return_to_network();
 int send_response();
@@ -46,9 +45,10 @@ int network_package_recieved1(char message[PACKET_REQUEST_SIZE]) {
 
     struct request_parameters req = parse_request(message);
     // make sure everything works if there are multiple things in the priority queue
-    insert(req.hash, req.start, req.end, 5);
+    insert(req.hash, req.start, req.end, req.priority);
     struct node *node = NULL;
     getFirstElement(&node);
+    
     if (node == NULL)
         printf("Node is NULL.\n");
     else {
