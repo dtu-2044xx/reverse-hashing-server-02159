@@ -40,15 +40,15 @@ void *listen1(void *vargp){
         char recvMsg[PACKET_REQUEST_SIZE];
         recv(client_socket, &recvMsg, PACKET_REQUEST_SIZE, 0);
         printf("Package revieced \n");
-        gotMessage(recvMsg);
+        gotMessage(recvMsg,client_socket);
 
        
     }
     return NULL;
 }
 
-void send_response(uint64_t answer) {
+void send_response(uint64_t answer, int client_socket1) {
     printf("send a package \n");
     uint64_t msg = htobe64(answer);
-    send(client_socket, &msg, sizeof(msg),0);
+    send(client_socket1, &msg, sizeof(msg),0);
 }
