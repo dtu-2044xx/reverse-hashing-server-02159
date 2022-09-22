@@ -8,19 +8,17 @@
 
 uint64_t bruteforce();
 int test_amount_package=0;
-int return_to_network();
-int send_response();
 char * MESSAGE;
 int incomming_socket;
 pthread_mutex_t message_revieved_lock = PTHREAD_MUTEX_INITIALIZER;
 pthread_cond_t message_recieved_cond = PTHREAD_COND_INITIALIZER;
 int message_initialized =0;
 
-int return_to_network(uint64_t answer) {
-    send_response(answer);
+int return_to_network(uint64_t answer,int socket) {
+    send_response(answer, socket);
 }
  
-void *event_handle(void * ptr,int socket){
+void *event_handle(void * ptr){
     while(1){
     
         pthread_mutex_lock(&message_revieved_lock);
