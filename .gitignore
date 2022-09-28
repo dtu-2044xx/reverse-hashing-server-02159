@@ -9,3 +9,6 @@ client
 
 # Test output file
 tests/output.txt
+
+# VS Code folder
+.vscode
