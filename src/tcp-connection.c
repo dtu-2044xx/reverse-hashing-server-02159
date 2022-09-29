@@ -6,7 +6,7 @@
 
 int inet_addr();
 
-int initialize_network(){
+int initialize_network(void* port){
     printf("initializing network connection \n");
     char *ip = "192.168.101.10";
 
@@ -16,7 +16,8 @@ int initialize_network(){
     // Define the server address
     struct sockaddr_in server_address;
     server_address.sin_family = AF_INET;
-    server_address.sin_port = htons(5003);
+    printf("port:%d\n", *((int *)port));
+    server_address.sin_port = htons( *((int *) port) );
     server_address.sin_addr.s_addr = inet_addr(ip);
 
     // Bind the socket to our specified IP and port
@@ -25,9 +26,9 @@ int initialize_network(){
     return server_socket;
 }
 int client_socket;
-void *listen1(void *vargp){
+void *listen1(void* port){
     printf("Starting listener \n");
-    int server_socket = initialize_network();
+    int server_socket = initialize_network(port);
     //main program loop
      printf("waiting for input \n");
     while (1){
