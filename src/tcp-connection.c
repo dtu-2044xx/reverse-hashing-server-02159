@@ -3,10 +3,11 @@
 #include <netinet/in.h>
 #include <stdio.h>
 #include "event-handler.h"
+#include "messages.h"
 
 int inet_addr();
 
-int initialize_network(){
+int initialize_network(void* port){
     printf("initializing network connection \n");
     char *ip = "192.168.101.10";
 
@@ -16,7 +17,8 @@ int initialize_network(){
     // Define the server address
     struct sockaddr_in server_address;
     server_address.sin_family = AF_INET;
-    server_address.sin_port = htons(5003);
+    printf("port:%d\n", *((int *)port));
+    server_address.sin_port = htons( *((int *) port) );
     server_address.sin_addr.s_addr = inet_addr(ip);
 
     // Bind the socket to our specified IP and port
@@ -25,11 +27,11 @@ int initialize_network(){
     return server_socket;
 }
 int client_socket;
-void *listen1(void *vargp){
+void *listen1(void* port){
     printf("Starting listener \n");
-    int server_socket = initialize_network();
+    int server_socket = initialize_network(port);
     //main program loop
-     printf("waiting for input \n");
+    printf("Waiting for input\n");
     while (1){
        
         listen(server_socket, 1);
@@ -39,7 +41,9 @@ void *listen1(void *vargp){
         // Receive data from client
         char recvMsg[PACKET_REQUEST_SIZE];
         recv(client_socket, &recvMsg, PACKET_REQUEST_SIZE, 0);
-        printf("Package revieced \n");
+        #if(TEST)
+            printf("Package revieced \n");
+        #endif
         gotMessage(recvMsg,client_socket);
 
        
@@ -48,7 +52,9 @@ void *listen1(void *vargp){
 }
 
 void send_response(uint64_t answer, int client_socket1) {
-    printf("send a package \n");
+    #if(TEST)
+        printf("send a package \n");
+    #endif
     uint64_t msg = htobe64(answer);
     send(client_socket1, &msg, sizeof(msg),0);
 }
