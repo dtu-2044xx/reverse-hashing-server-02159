@@ -5,6 +5,8 @@
 #include "priority-queue.h"
 #include "parse-request.h"
 #include "tcp-connection.h"
+#include "solutions.h"
+
 
 uint64_t bruteforce();
 int test_amount_package=0;
