@@ -1,29 +1,3 @@
-/*
-#include <stdio.h>
-#include <stdlib.h>
-#include <stdint.h>
-#include <string.h>
-
-const int SHA256_DIGEST_LENGTH = 4;
-struct solutionList {
-	uint8_t hash[SHA256_DIGEST_LENGTH];
-	uint64_t data;
-	struct solutionList *next;
-};
-
-struct answerExists {
-	uint64_t value;
-	uint8_t exists;
-};
-
-
-struct solutionList *solutionHead;
-
-//void pushSolution();
-//void exist();
-//void printSolutions();
-*/
-
 #include "solutions.h"
 
 struct solutionList {
@@ -42,6 +16,31 @@ void pushSolution(uint8_t hashIn[], uint64_t value) {
 	solutionHead = p;
 }
 
+struct lookupResult lookup(uint8_t hashIn[]) {
+	struct solutionList *p;
+	p = solutionHead;
+
+	struct lookupResult answer;
+	answer.exists = 0;
+
+	while(p != NULL) {
+		if(memcmp(p->hash, hashIn, SHA256_DIGEST_LENGTH) == 0) {
+			//printf("\nThe answer is: %llu", p->data);
+			answer.value = p->data;
+			answer.exists = 1;
+			return answer;
+			break;
+		}
+		p = p->next;
+	}
+	
+	return answer;
+
+}
+
+
+
+
 /*
 void print() {
     struct solutionList *p;
@@ -59,27 +58,6 @@ void print() {
  }
 */
 
-struct answerExists exist(uint8_t hashIn[]) {
-	struct solutionList *p;
-	p = solutionHead;
-
-	struct answerExists answer;
-	answer.exists = -1;
-
-	while(p != NULL) {
-		if(memcmp(p->hash, hashIn, SHA256_DIGEST_LENGTH) == 0) {
-			//printf("\nThe answer is: %llu", p->data);
-			answer.value = p->data;
-			answer.exists = 1;
-			return answer;
-			break;
-		}
-		p = p->next;
-	}
-	
-	return answer;
-
-}
 
 /*
 int main() {
@@ -96,7 +74,7 @@ int main() {
 
 	print();
 
-	printf("\nThe answer is %llu", exist((uint8_t []) {1, 2, 9, 4}).value);	
+	printf("\nThe answer is %llu", lookup((uint8_t []) {1, 2, 9, 4}).value);	
 
 	printf("\n");
 	return 0;

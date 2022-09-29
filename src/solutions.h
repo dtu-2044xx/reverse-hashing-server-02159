@@ -11,7 +11,7 @@ struct solutionLists {
 	struct solutionList *next;
 };
 */
-struct answerExists {
+struct lookupResult {
 	uint64_t value;
 	uint8_t exists;
 };
