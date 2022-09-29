@@ -1,6 +1,6 @@
 #include <pthread.h>
 
-#include "event-handler.h"
+#include "SHA-handler.h"
 #include "bruteforce.h"
 #include "priority-queue.h"
 #include "parse-request.h"
@@ -67,15 +67,7 @@ int gotMessage(struct request_parameters* req_in, int socket){
     
 }
 
-<<<<<<< Updated upstream
-int network_package_recieved1(char message[PACKET_REQUEST_SIZE],int socket) {
-    struct request_parameters req = parse_request(message);
-    // make sure everything works if there are multiple things in the priority queue
-    #if(TEST)
-        printf("queueing \n");
-    #endif
-    insert(req.hash, req.start, req.end, req.priority, socket);
-=======
+
 int network_package_recieved1(int socket) {
     //struct request_parameters req = parse_request(message);
     // make sure everything works if there are multiple things in the priority queue
@@ -83,7 +75,6 @@ int network_package_recieved1(int socket) {
         printf("queueing \n");
     #endif
     //insert(req.hash, req.start, req.end, req.priority, socket);
->>>>>>> Stashed changes
     // solvesha();
     
     pthread_t findSha;
