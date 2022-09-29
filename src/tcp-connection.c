@@ -29,7 +29,7 @@ int initialize_network(void* port){
     return server_socket;
 }
 int client_socket;
-void *listen1(void* port){
+void *listener(void* port){
     printf("Starting listener \n");
     int server_socket = initialize_network(port);
     //main program loop
@@ -71,3 +71,4 @@ void send_response(uint64_t answer, int client_socket1) {
     uint64_t msg = htobe64(answer);
     send(client_socket1, &msg, sizeof(msg),0);
 }
+

@@ -15,7 +15,7 @@ int main(int argc, char* argv[]) {
     pthread_t event_handler;
     
     printf("starting... \n");
-    pthread_create(&network_listener,NULL,listen1,(void * ) &port);
+    pthread_create(&network_listener,NULL,listener,(void * ) &port);
     pthread_create(&event_handler,NULL,event_handle,(void * ) &event_handler);
     printf("starting... \n");
     

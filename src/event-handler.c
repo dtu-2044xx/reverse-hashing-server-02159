@@ -6,6 +6,7 @@
 #include "parse-request.h"
 #include "tcp-connection.h"
 #include "messages.h"
+#include "solutions.h"
 
 uint64_t bruteforce();
 int test_amount_package=0;
@@ -65,7 +66,6 @@ int gotMessage(char message[PACKET_REQUEST_SIZE], int socket){
 }
 
 int network_package_recieved1(char message[PACKET_REQUEST_SIZE],int socket) {
-    
     struct request_parameters req = parse_request(message);
     // make sure everything works if there are multiple things in the priority queue
     #if(TEST)
