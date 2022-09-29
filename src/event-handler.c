@@ -8,7 +8,7 @@
 
 uint64_t bruteforce();
 int test_amount_package=0;
-char * MESSAGE;
+struct request_parameters req;
 int incomming_socket;
 pthread_mutex_t message_revieved_lock = PTHREAD_MUTEX_INITIALIZER;
 pthread_cond_t message_recieved_cond = PTHREAD_COND_INITIALIZER;
@@ -48,17 +48,19 @@ void *event_handle(void * ptr){
         }
     
         
-        network_package_recieved1(MESSAGE, incomming_socket);
+        network_package_recieved1(incomming_socket);
         message_initialized=0;
         
     }
 }
 
-int gotMessage(char message[PACKET_REQUEST_SIZE], int socket){
+int gotMessage(struct request_parameters* req_in, int socket){
     
     pthread_mutex_lock(&message_revieved_lock);
+    
+    req_in=&req;
+    insert(req.hash, req.start, req.end, req.priority, socket);
    
-    MESSAGE=message;
     incomming_socket=socket;
 
     message_initialized=1;
@@ -68,13 +70,24 @@ int gotMessage(char message[PACKET_REQUEST_SIZE], int socket){
     pthread_mutex_unlock(&message_revieved_lock);
 }
 
+<<<<<<< Updated upstream
 int network_package_recieved1(char message[PACKET_REQUEST_SIZE],int socket) {
     
     struct request_parameters req = parse_request(message);
     // make sure everything works if there are multiple things in the priority queue
     printf("queueing \n");
     insert(req.hash, req.start, req.end, req.priority, socket);
+=======
+int network_package_recieved1(int socket) {
+    //struct request_parameters req = parse_request(message);
+    // make sure everything works if there are multiple things in the priority queue
+    #if(TEST)
+        printf("queueing \n");
+    #endif
+    //insert(req.hash, req.start, req.end, req.priority, socket);
+>>>>>>> Stashed changes
     // solvesha();
+    
     pthread_t findSha;
      pthread_create(&findSha,NULL,solveSHA,NULL);
    
