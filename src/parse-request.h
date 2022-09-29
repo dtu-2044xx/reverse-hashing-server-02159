@@ -6,6 +6,7 @@ struct request_parameters {
     uint64_t start;
     uint64_t end;
     uint8_t priority;
+    uint8_t port;
 };
 
-struct request_parameters parse_request(char request[PACKET_REQUEST_SIZE]);
+struct request_parameters parse_request();

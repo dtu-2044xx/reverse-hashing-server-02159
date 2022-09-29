@@ -2,7 +2,7 @@
 
 #include "parse-request.h"
 
-struct request_parameters parse_request(char request[PACKET_REQUEST_SIZE]) {
+struct request_parameters parse_request(char request[PACKET_REQUEST_SIZE], int socket) {
 
     struct request_parameters req;
 
@@ -15,6 +15,7 @@ struct request_parameters parse_request(char request[PACKET_REQUEST_SIZE]) {
     req.end = be64toh(req.end);
 
     memcpy(&req.priority, (request+PACKET_REQUEST_PRIO_OFFSET), sizeof(uint8_t));
+    req.port=socket;
 
     return req;
 }

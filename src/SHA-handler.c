@@ -11,7 +11,6 @@
 uint64_t bruteforce();
 int test_amount_package=0;
 struct request_parameters req;
-int incomming_socket;
 pthread_mutex_t message_revieved_lock = PTHREAD_MUTEX_INITIALIZER;
 pthread_cond_t message_recieved_cond = PTHREAD_COND_INITIALIZER;
 int message_initialized =0;
@@ -44,21 +43,22 @@ void *event_handle(void * ptr){
         }
     
         
-        network_package_recieved1(incomming_socket);
+        network_package_recieved1();
         message_initialized=0;
         
     }
 }
 
-int gotMessage(struct request_parameters* req_in, int socket){
+int gotMessage(struct request_parameters* req_in){
     
     pthread_mutex_lock(&message_revieved_lock);
     
-    req_in=&req;
-    insert(req.hash, req.start, req.end, req.priority, socket);
+    req=*req_in;
+    #if(TEST)
+        printf("in socket: %d, in2 socket: %d \n",(*req_in).port,req.port);
+    #endif
+    insert(req.hash, req.start, req.end, req.priority, req.port);
    
-    incomming_socket=socket;
-
     message_initialized=1;
 
     pthread_cond_signal(&message_recieved_cond);
@@ -68,7 +68,7 @@ int gotMessage(struct request_parameters* req_in, int socket){
 }
 
 
-int network_package_recieved1(int socket) {
+int network_package_recieved1() {
     //struct request_parameters req = parse_request(message);
     // make sure everything works if there are multiple things in the priority queue
     #if(TEST)

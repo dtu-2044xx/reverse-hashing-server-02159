@@ -48,18 +48,21 @@ void *listener(void* port){
         #endif
         struct request_parameters req;
    
-        req= parse_request(recvMsg);
-               struct lookupResult result;
-    result=lookup(req.hash);
-    if (result.exists){
-        #if (TEST)
-            printf("found one in table! \n");
-        #endif
-        return_to_network(result.value,client_socket);
-    } else{
-        gotMessage(recvMsg,client_socket);
-    }
-       
+        req= parse_request(recvMsg,client_socket);
+        struct lookupResult result;
+        result=lookup(req.hash);
+        if (result.exists){
+            #if(TEST)
+                printf("found one in table! \n");
+            #endif
+            return_to_network(result.value,client_socket);
+        } else{
+            #if(TEST)
+                printf("sending message on socket %d \n",client_socket);
+            #endif
+            gotMessage(&req);
+        }
+        
     }
     return NULL;
 }
