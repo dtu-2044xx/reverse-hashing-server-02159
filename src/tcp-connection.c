@@ -3,6 +3,7 @@
 #include <netinet/in.h>
 #include <stdio.h>
 #include "event-handler.h"
+#include "messages.h"
 
 int inet_addr();
 
@@ -30,7 +31,7 @@ void *listen1(void* port){
     printf("Starting listener \n");
     int server_socket = initialize_network(port);
     //main program loop
-     printf("waiting for input \n");
+    printf("Waiting for input\n");
     while (1){
        
         listen(server_socket, 1);
@@ -40,7 +41,9 @@ void *listen1(void* port){
         // Receive data from client
         char recvMsg[PACKET_REQUEST_SIZE];
         recv(client_socket, &recvMsg, PACKET_REQUEST_SIZE, 0);
-        printf("Package revieced \n");
+        #if(TEST)
+            printf("Package revieced \n");
+        #endif
         gotMessage(recvMsg,client_socket);
 
        
@@ -49,7 +52,9 @@ void *listen1(void* port){
 }
 
 void send_response(uint64_t answer, int client_socket1) {
-    printf("send a package \n");
+    #if(TEST)
+        printf("send a package \n");
+    #endif
     uint64_t msg = htobe64(answer);
     send(client_socket1, &msg, sizeof(msg),0);
 }
