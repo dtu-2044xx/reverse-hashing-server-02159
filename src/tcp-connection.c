@@ -4,6 +4,8 @@
 #include <stdio.h>
 #include "event-handler.h"
 #include "messages.h"
+#include "solutions.h"
+#include "parse-request.h"
 
 int inet_addr();
 
@@ -44,8 +46,19 @@ void *listen1(void* port){
         #if(TEST)
             printf("Package revieced \n");
         #endif
+        struct request_parameters req;
+   
+        req= parse_request(recvMsg);
+               struct lookupResult result;
+    result=lookup(req.hash);
+    if (result.exists){
+        #if (TEST)
+            printf("found one in table! \n");
+        #endif
+        return_to_network(result.value,client_socket);
+    } else{
         gotMessage(recvMsg,client_socket);
-
+    }
        
     }
     return NULL;

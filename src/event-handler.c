@@ -7,7 +7,6 @@
 #include "tcp-connection.h"
 #include "messages.h"
 
-
 uint64_t bruteforce();
 int test_amount_package=0;
 char * MESSAGE;
@@ -27,6 +26,7 @@ void* solveSHA(){
     if (node == NULL) printf("Node is NULL.\n");
     else {
         uint64_t answer = bruteforce((*node).hash, (*node).start, (*node).end);
+        pushSolution((*node).hash, answer);
         int socket=(*node).socket;
         free(node); // the fields of the structure can still be accessed after this, so is this done correctly?
 
@@ -61,6 +61,7 @@ int gotMessage(char message[PACKET_REQUEST_SIZE], int socket){
     pthread_cond_signal(&message_recieved_cond);
         
     pthread_mutex_unlock(&message_revieved_lock);
+    
 }
 
 int network_package_recieved1(char message[PACKET_REQUEST_SIZE],int socket) {

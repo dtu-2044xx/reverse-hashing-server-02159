@@ -1,12 +1,11 @@
 #include "solutions.h"
 
-struct solutionList {
-	uint8_t hash[SHA256_DIGEST_LENGTH];
-	uint64_t data;
-	struct solutionList *next;
-};
 
-void pushSolution(uint8_t hashIn[], uint64_t value) {
+void pushSolution(uint8_t hashIn[32], uint64_t value) {
+	#if (TEST)
+           printf("saving a result to list \n");
+	#endif
+	
 	struct solutionList *p;
 	p = (struct solutionList *) malloc(sizeof(struct solutionList));
 	
@@ -15,11 +14,15 @@ void pushSolution(uint8_t hashIn[], uint64_t value) {
 	p->next = solutionHead;
 	solutionHead = p;
 }
+  
+struct lookupResult lookup(uint8_t hashIn[32]) {
+	#if (TEST)
+		printf("looking in table \n");
+	#endif
 
-struct lookupResult lookup(uint8_t hashIn[]) {
 	struct solutionList *p;
 	p = solutionHead;
-
+	
 	struct lookupResult answer;
 	answer.exists = 0;
 
