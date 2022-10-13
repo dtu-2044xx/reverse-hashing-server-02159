@@ -21,16 +21,19 @@ pthread_mutex_t message_revieved_lock = PTHREAD_MUTEX_INITIALIZER;
 pthread_cond_t message_recieved_cond = PTHREAD_COND_INITIALIZER;
 int message_initialized =0;
 
-int return_to_network(uint64_t answer,int socket) {
-    send_response(answer, socket);
-}
  
 void* solveSHA(){
+    #if(TEST)
+        printf("            entering solveSHA \n");
+    #endif
     struct node *node = (struct node*) malloc(sizeof(struct node));    
     getFirstElement(&node);
 
     if (node == NULL) printf("Node is NULL.\n");
     else {
+        #if(TEST)
+        printf("            Node not null, breaking into pieces \n");
+    #endif
         index_sha++;
         if (index_sha>=MAXTHREADS){
             index_sha=0;
@@ -42,9 +45,15 @@ void* solveSHA(){
 
         uint64_t current=node->start;
         while(solution_found[index_sha]==1){
+            #if(TEST)
+                printf("            inside Solve while loop \n");
+            #endif
             //Check if we have added all intervals to threads
             if ( current>=range){
                 solution_found[index_sha]==0;
+                #if(TEST)
+                    printf("            breaking while loop \n");
+                #endif
                 break;
             }
             //Iterate through all threads
@@ -52,8 +61,13 @@ void* solveSHA(){
                 //Get the flag
                 int flag_value;
                 sem_getvalue(&flags[i],&flag_value);
+                printf("                worker %d flag value: %d \n",i,flag_value);
+                
                 //If thread is ready
                 if (flag_value==0){
+                    #if(TEST)
+                        printf("            Worker %d given a task! \n",i);
+                    #endif
                     //Set node in array to the next values to search
                     node_array[i]=*node;
                     node_array[i].start=current;
@@ -62,10 +76,16 @@ void* solveSHA(){
                     if (current>=node->end){
                         node_array[i].end=node->end;
                         solution_found[index_sha]==0;
+                        sem_post(&flags[i]);
+                        #if(TEST)
+                            printf("            no more workers needed \n");
+                        #endif
                         break;
                     }
                 //Set flag to indicate thread can begin    
                     sem_post(&flags[i]);
+                    printf("                flag value: %d \n",flag_value);
+                
                 }
             }
         }
@@ -80,18 +100,27 @@ void initialize_threads() {
     printf("initializing workers \n");
     index_sha=0;
     for (int i =0; i<MAXTHREADS; i++){
-        printf("worker %d \n",i);
         sem_init(&flags[i],0,0);
     }
     printf("workers initialized \n");
 }  
 void brutethread(int i){
     while(1){
+       #if(TEST)
+                printf("                Worker %d waiting \n",i);
+       #endif
+             
        sem_wait(&flags[i]);
        struct node* pointer= &node_array[i];
        if (bruteforce(pointer)){
           solution_found[pointer->index_for_sha]=0;
+          #if(TEST)
+                printf("                Worker %d found solution \n",i);
+       #endif
        }
+       #if(TEST)
+                printf("                Worker %d done \n",i);
+       #endif
        sem_post(&flags[i]);
         
     }

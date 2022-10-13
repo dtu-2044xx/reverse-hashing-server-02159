@@ -2,6 +2,8 @@
 #include <openssl/sha.h>
 #include "priority-queue.h" 
 #include "bruteforce.h"
+#include "solutions.h"
+#include "tcp-connection.h"
 
 int bruteforce(struct node* node) {
     int status=0;
@@ -25,7 +27,7 @@ int bruteforce(struct node* node) {
             pushSolution((*node).hash, answer);
             int socket=(*node).socket;
             free(node); // the fields of the structure can still be accessed after this, so is this done correctly?
-            return_to_network(answer,socket);
+            send_response(answer, socket);;
             status=1;
             break;
         }
