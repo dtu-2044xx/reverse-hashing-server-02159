@@ -3,7 +3,7 @@ OUTPUT = server
 OBJS = obj/server.o obj/bruteforce.o obj/event-handler.o obj/tcp-connection.o obj/parse-request.o obj/priority-queue.o obj/solutions.o
 
 $(OUTPUT): $(OBJS)
-	gcc $(OBJS) -o $@ $(LIBS)
+	gcc $(OBJS) -o $@ $(LIBS) -O3
 
 obj/server.o: src/server.c
 	gcc -c src/server.c -o $@
