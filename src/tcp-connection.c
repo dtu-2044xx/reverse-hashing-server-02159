@@ -13,7 +13,7 @@ int inet_addr();
 
 int initialize_network(void* port){
     sem_init(&tcpflag,0,0);
-
+    sem_post(&tcpflag);
     printf("initializing network connection \n");
     char *ip = "192.168.101.10";
 
@@ -69,12 +69,12 @@ void *listener(void* port){
 }
 
 void send_response(uint64_t answer, int client_socket1) {
-    //sem_wait(&tcpflag);
+    sem_wait(&tcpflag);
     #if(TEST)
         printf("send a package \n");
     #endif
     uint64_t msg = htobe64(answer);
     send(client_socket1, &msg, sizeof(msg),0);
-    //sem_post(&tcpflag);
+    sem_post(&tcpflag);
 }
 

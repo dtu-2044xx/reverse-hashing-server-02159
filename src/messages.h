@@ -15,10 +15,10 @@
 #include <openssl/sha.h>
 
 #define TEST                          0
-#define WORKERTEST                    0
+#define WORKERTEST                    1
 
 #define SEARCH_INTERVAL               10000    
-#define MAXTHREADS                    10       
+#define MAXTHREADS                    1       
 #define PACKET_REQUEST_SIZE           (SHA256_DIGEST_LENGTH + 8 + 8 + 1)
 #define PACKET_REQUEST_HASH_OFFSET    0
 #define PACKET_REQUEST_START_OFFSET   (SHA256_DIGEST_LENGTH)

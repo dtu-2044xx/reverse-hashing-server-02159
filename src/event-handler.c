@@ -77,9 +77,14 @@ void* solveSHA(){
                             printf("            Worker %d given a task! \n",i);
                         #endif
                         //Set node in array to the next values to search
-                        node_array[i]=*node;
+                        for (int j=0;j<SHA256_DIGEST_LENGTH;j++ ){
+                            node_array[i].hash[j]=node->hash[j];
+                        }
                         node_array[i].start=current;
                         node_array[i].end=current+SEARCH_INTERVAL;
+                        node_array[i].index_for_sha=node->index_for_sha;
+                        node_array[i].socket=node->socket;
+                        
                         current=current+SEARCH_INTERVAL;
                         if (current>=node->end){
                             node_array[i].end=node->end;
@@ -102,17 +107,18 @@ void* solveSHA(){
         //bruteforce( node);
         
     }
+    free(node);
 }
 void* brutethread(int* i){
     while(1){
        #if(WORKERTEST)
-                printf("                Worker %d waiting \n",*i);
+                //printf("                Worker %d waiting \n",*i);
        #endif
              
        sem_wait(&flags[*i]);
        struct node* pointer= &node_array[*i];
        #if(WORKERTEST)
-           printf("                 worker %d working in range %d to %d \n",i,pointer->start, pointer->end);
+           //printf("                 worker %d working in range %d to %d \n",i,pointer->start, pointer->end);
        #endif
        if (bruteforce(pointer)){
           solution_found[pointer->index_for_sha]=0;
@@ -121,7 +127,7 @@ void* brutethread(int* i){
           #endif
        }
        #if(WORKERTEST)
-                printf("                Worker %d done \n",*i);
+                //printf("                Worker %d done \n",*i);
        #endif
        flags2[*i]=0;
        //sem_post(&flags[*i]);
