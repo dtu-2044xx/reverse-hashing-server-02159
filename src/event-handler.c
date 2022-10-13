@@ -9,8 +9,6 @@
 #include "solutions.h"
 
 int test_amount_package=0;
-char * MESSAGE;
-int incomming_socket;
 pthread_mutex_t message_revieved_lock = PTHREAD_MUTEX_INITIALIZER;
 pthread_cond_t message_recieved_cond = PTHREAD_COND_INITIALIZER;
 int message_initialized =0;
@@ -44,7 +42,7 @@ void *event_handle(void * ptr){
         }
     
         
-        network_package_recieved1(MESSAGE, incomming_socket);
+        network_package_recieved1();
         message_initialized=0;
         
     }
@@ -54,9 +52,16 @@ int gotMessage(char message[PACKET_REQUEST_SIZE], int socket){
     
     pthread_mutex_lock(&message_revieved_lock);
    
-    MESSAGE=message;
-    incomming_socket=socket;
-
+    
+    socket;
+    struct node *newNode = (struct node*) malloc(sizeof(struct node));
+    *newNode = parse_request(message);
+    // make sure everything works if there are multiple things in the priority queue
+    #if(TEST)
+        printf("queueing \n");
+    #endif
+    insert(newNode, socket);
+    
     message_initialized=1;
 
     pthread_cond_signal(&message_recieved_cond);
@@ -65,14 +70,7 @@ int gotMessage(char message[PACKET_REQUEST_SIZE], int socket){
     
 }
 
-int network_package_recieved1(char message[PACKET_REQUEST_SIZE],int socket) {
-    struct node *newNode = (struct node*) malloc(sizeof(struct node));
-    *newNode = parse_request(message);
-    // make sure everything works if there are multiple things in the priority queue
-    #if(TEST)
-        printf("queueing \n");
-    #endif
-    insert(newNode, socket);
+int network_package_recieved1() {
     // solvesha();
     pthread_t findSha;
     pthread_create(&findSha,NULL,solveSHA,NULL);
