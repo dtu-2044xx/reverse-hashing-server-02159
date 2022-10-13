@@ -13,6 +13,7 @@ struct node {
     uint64_t urgency;
     struct node *next;
     int socket;
+    int index_for_sha;
 };
 
 void insert(struct node* node, int socket);
