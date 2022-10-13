@@ -13,7 +13,7 @@
 //Ararys for multithreading
 int solution_found[MAXTHREADS] ;
 int index_sha;
-sem_t* flags[MAXTHREADS]; 
+sem_t flags[MAXTHREADS]; 
 struct node node_array[MAXTHREADS];
 
 int test_amount_package=0;
@@ -51,7 +51,7 @@ void* solveSHA(){
             for (int i =0; i<MAXTHREADS;i++ ){
                 //Get the flag
                 int flag_value;
-                sem_getvalue(flags[i],&flag_value);
+                sem_getvalue(&flags[i],&flag_value);
                 //If thread is ready
                 if (flag_value==0){
                     //Set node in array to the next values to search
@@ -65,7 +65,7 @@ void* solveSHA(){
                         break;
                     }
                 //Set flag to indicate thread can begin    
-                    sem_post(flags[i]);
+                    sem_post(&flags[i]);
                 }
             }
         }
@@ -80,19 +80,19 @@ void initialize_threads() {
     printf("initializing workers \n");
     index_sha=0;
     for (int i =0; i<MAXTHREADS; i++){
-         printf("worker %d \n",i);
-        sem_init(flags[i],0,0);
+        printf("worker %d \n",i);
+        sem_init(&flags[i],0,0);
     }
     printf("workers initialized \n");
 }  
 void brutethread(int i){
     while(1){
-       sem_wait(flags[i]);
+       sem_wait(&flags[i]);
        struct node* pointer= &node_array[i];
        if (bruteforce(pointer)){
           solution_found[pointer->index_for_sha]=0;
        }
-       sem_post(flags[i]);
+       sem_post(&flags[i]);
         
     }
 }
