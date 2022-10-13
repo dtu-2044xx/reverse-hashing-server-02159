@@ -1,3 +1,6 @@
+#ifndef PRIORITY
+#define PRIORITY
+
 #include <stdio.h>
 #include <stdlib.h>
 #include <stdint.h>
@@ -14,3 +17,4 @@ struct node {
 
 void insert(uint8_t hash[], uint64_t start, uint64_t end, uint8_t priority, int socket);
 void getFirstElement(struct node** node);
+#endif

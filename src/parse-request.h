@@ -1,3 +1,6 @@
+#ifndef PARSING
+#define PARSING
+
 #include <stdint.h>
 #include "messages.h"
 
@@ -9,3 +12,4 @@ struct request_parameters {
 };
 
 struct request_parameters parse_request(char request[PACKET_REQUEST_SIZE]);
+#endif
