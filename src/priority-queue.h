@@ -1,5 +1,5 @@
-#ifndef PRIORITY_H
-#define PRIORITY_H
+#ifndef PRIORITY
+#define PRIORITY
 
 #include <stdio.h>
 #include <stdlib.h>

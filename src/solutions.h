@@ -1,3 +1,6 @@
+#ifndef SOLUTIONS
+#define SOLUTIONS
+
 #include <stdio.h>
 #include <stdlib.h>
 #include <stdint.h>
@@ -26,3 +29,4 @@ struct solutionList *solutionHead;
 void pushSolution(uint8_t hashIn[], uint64_t value);
 struct answerExists exists(uint8_t hashIn[]);
 struct lookupResult lookup(uint8_t hashIn[]); 
+#endif
