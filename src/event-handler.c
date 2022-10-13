@@ -7,6 +7,13 @@
 #include "tcp-connection.h"
 #include "messages.h"
 #include "solutions.h"
+#include <semaphore.h>
+
+
+//Ararys for multithreading
+int solution_found;
+sem_t[MAXTHREADS] flags; 
+struct node[MAXTHREADS] node_array;
 
 int test_amount_package=0;
 pthread_mutex_t message_revieved_lock = PTHREAD_MUTEX_INITIALIZER;
@@ -23,17 +30,58 @@ void* solveSHA(){
 
     if (node == NULL) printf("Node is NULL.\n");
     else {
+        solution_found=1;
         //Split task in smaller bits
         uint64_t range = node->end - node->start;
+        uint64_t current=0;
+        while(solution_found){
+            for (int i =0; i<MAXTHREADS;i++ ){
+                int flag_value;
+                sem_getvalue(flag[i],&flag_value);
+                if (flag_value==0){
+                    node_array[i]=*node;
+                    node_array[i].start=node->start+current;
+                    node_array[i].end=node->start+current+SEARCH_INTERVAL;
+                    current=current+SEARCH_INTERVAL;
+                    if (current>=range){
+                        node_array[i].end=node->end;
+                        
+                        break;
+                    }
+                    
+                    sem_post(flag[i]);
+                }
+            }
+        }
 
 
-
-        bruteforce( node);
+        //bruteforce( node);
         
     }
 }
-   
+void initialize_threads() {
+    for (int i =0; i<MAXTHREADS; i++){
+        sem_init(flag[i],0,0);
+    }
+
+}  
+void brutethread(int i){
+    while(1){
+       sem_wait(flag[i]);
+       struct node* pointer= &node_array[i];
+       if (bruteforce(pointer)){
+          solution_found=0;
+       }
+       sem_post(flag[i]);
+        
+    }
+}
+
 void *event_handle(void * ptr){
+    initialize_threads();
+    
+    
+    
     while(1){
     
         pthread_mutex_lock(&message_revieved_lock);

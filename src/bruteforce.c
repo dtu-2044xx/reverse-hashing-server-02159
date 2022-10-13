@@ -3,8 +3,8 @@
 #include "priority-queue.h" 
 #include "bruteforce.h"
 
-void bruteforce(struct node* node) {
-    
+int bruteforce(struct node* node) {
+    int status=0;
     // Variables for storing the possible and actual answers.
     uint64_t answer;
     // Loop through all numbers between start and end.
@@ -26,8 +26,9 @@ void bruteforce(struct node* node) {
             int socket=(*node).socket;
             free(node); // the fields of the structure can still be accessed after this, so is this done correctly?
             return_to_network(answer,socket);
+            status=1;
             break;
         }
     }
-        ;
+    return status;
 }

@@ -1,4 +1,4 @@
-LIBS =  -lpthread -lssl -lcrypto
+LIBS =  -lpthread -lssl -lcrypto -lrt
 OUTPUT = server
 OBJS = obj/server.o obj/bruteforce.o obj/event-handler.o obj/tcp-connection.o obj/parse-request.o obj/priority-queue.o obj/solutions.o
 

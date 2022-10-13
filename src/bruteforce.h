@@ -4,5 +4,5 @@
 #include <stdint.h>
 
 
-void bruteforce();
+int bruteforce();
 #endif
