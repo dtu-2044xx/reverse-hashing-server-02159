@@ -8,7 +8,6 @@
 #include "messages.h"
 #include "solutions.h"
 
-uint64_t bruteforce();
 int test_amount_package=0;
 char * MESSAGE;
 int incomming_socket;
@@ -21,18 +20,18 @@ int return_to_network(uint64_t answer,int socket) {
 }
  
 void* solveSHA(){
-    struct node *node = NULL;    
+    struct node *node = (struct node*) malloc(sizeof(struct node));    
     getFirstElement(&node);
 
     if (node == NULL) printf("Node is NULL.\n");
     else {
-        
-        uint64_t answer = bruteforce( node);
-        pushSolution((*node).hash, answer);
-        int socket=(*node).socket;
-        free(node); // the fields of the structure can still be accessed after this, so is this done correctly?
+        //Split task in smaller bits
+        uint64_t range = node->end - node->start;
 
-        return_to_network(answer,socket);
+
+
+        bruteforce( node);
+        
     }
 }
    

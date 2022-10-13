@@ -3,7 +3,7 @@
 #include "priority-queue.h" 
 #include "bruteforce.h"
 
-uint64_t bruteforce(struct node* node) {
+void bruteforce(struct node* node) {
     
     // Variables for storing the possible and actual answers.
     uint64_t answer;
@@ -21,8 +21,13 @@ uint64_t bruteforce(struct node* node) {
 
         // Compare the resulting hash with the received one. Break loop iff they are equal.
         int comparisonRes = memcmp(hash, node->hash, SHA256_DIGEST_LENGTH);
-        if (comparisonRes == 0) break;
+        if (comparisonRes == 0) {
+            pushSolution((*node).hash, answer);
+            int socket=(*node).socket;
+            free(node); // the fields of the structure can still be accessed after this, so is this done correctly?
+            return_to_network(answer,socket);
+            break;
+        }
     }
-
-    return answer;
+        ;
 }
