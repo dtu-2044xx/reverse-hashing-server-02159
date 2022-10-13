@@ -46,7 +46,7 @@ void *listener(void* port){
         #if(TEST)
             printf("Package revieced \n");
         #endif
-        struct request_parameters req;
+        struct node req;
    
         req= parse_request(recvMsg);
                struct lookupResult result;

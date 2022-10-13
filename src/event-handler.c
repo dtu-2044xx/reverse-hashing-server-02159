@@ -66,12 +66,13 @@ int gotMessage(char message[PACKET_REQUEST_SIZE], int socket){
 }
 
 int network_package_recieved1(char message[PACKET_REQUEST_SIZE],int socket) {
-    struct request_parameters req = parse_request(message);
+    struct node *newNode = (struct node*) malloc(sizeof(struct node));
+    *newNode = parse_request(message);
     // make sure everything works if there are multiple things in the priority queue
     #if(TEST)
         printf("queueing \n");
     #endif
-    insert(req.hash, req.start, req.end, req.priority, socket);
+    insert(newNode, socket);
     // solvesha();
     pthread_t findSha;
     pthread_create(&findSha,NULL,solveSHA,NULL);
