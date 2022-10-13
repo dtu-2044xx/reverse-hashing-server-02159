@@ -10,7 +10,7 @@ int bruteforce(struct node* node) {
     // Variables for storing the possible and actual answers.
     uint64_t answer;
     // Loop through all numbers between start and end.
-    for (answer = node->start; answer<=node->end; answer++) {
+    for (answer = node->start; answer<node->end; answer++) {
         //printf("[Bruteforce]: Trying to hash %lu\n", answer);
 
         // Convert the number in start to an unsigned char array for the SHA256 method.
@@ -26,7 +26,7 @@ int bruteforce(struct node* node) {
         if (comparisonRes == 0) {
             pushSolution((*node).hash, answer);
             int socket=(*node).socket;
-            free(node); // the fields of the structure can still be accessed after this, so is this done correctly?
+            //free(node); // the fields of the structure can still be accessed after this, so is this done correctly?
             send_response(answer, socket);;
             status=1;
             break;

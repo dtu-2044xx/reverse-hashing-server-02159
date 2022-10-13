@@ -12,8 +12,10 @@
 
 //Ararys for multithreading
 int solution_found[MAXTHREADS] ;
+struct lookupResult result;
 int index_sha;
 sem_t flags[MAXTHREADS]; 
+int flags2[MAXTHREADS];
 struct node node_array[MAXTHREADS];
 
 int test_amount_package=0;
@@ -32,68 +34,112 @@ void* solveSHA(){
     if (node == NULL) printf("Node is NULL.\n");
     else {
         #if(TEST)
-        printf("            Node not null, breaking into pieces \n");
+        printf("            Node not null,checking list and breaking into pieces \n");
     #endif
-        index_sha++;
-        if (index_sha>=MAXTHREADS){
-            index_sha=0;
-        }
-        solution_found[index_sha]=1;
-        node->index_for_sha=index_sha;
-        //Split task in smaller bits, find total range 
-        uint64_t range = node->end - node->start;
-
-        uint64_t current=node->start;
-        while(solution_found[index_sha]==1){
-            #if(TEST)
-                printf("            inside Solve while loop \n");
+        result=lookup(node->hash);
+        if (result.exists){
+            #if (TEST)
+                printf("found one in table! \n");
             #endif
-            //Check if we have added all intervals to threads
-            if ( current>=range){
-                solution_found[index_sha]==0;
-                #if(TEST)
-                    printf("            breaking while loop \n");
-                #endif
-                break;
+            send_response(result.value,node->socket);
+        } else{
+            index_sha++;
+            if (index_sha>=MAXTHREADS){
+                index_sha=0;
             }
-            //Iterate through all threads
-            for (int i =0; i<MAXTHREADS;i++ ){
-                //Get the flag
-                int flag_value;
-                sem_getvalue(&flags[i],&flag_value);
-                printf("                worker %d flag value: %d \n",i,flag_value);
-                
-                //If thread is ready
-                if (flag_value==0){
+            solution_found[index_sha]=1;
+            node->index_for_sha=index_sha;
+            //Split task in smaller bits, find total range 
+            uint64_t range = node->end - node->start;
+
+            uint64_t current=node->start;
+            while(solution_found[index_sha]==1){
+                #if(TEST)
+                    printf("            inside Solve while loop, range:%ld \n",(current-node->start));
+                #endif
+                //Check if we have added all intervals to threads
+                if ( current>=node->end){
+                    solution_found[index_sha]==0;
                     #if(TEST)
-                        printf("            Worker %d given a task! \n",i);
+                        printf("            breaking while loop \n");
                     #endif
-                    //Set node in array to the next values to search
-                    node_array[i]=*node;
-                    node_array[i].start=current;
-                    node_array[i].end=current+SEARCH_INTERVAL;
-                    current=current+SEARCH_INTERVAL;
-                    if (current>=node->end){
-                        node_array[i].end=node->end;
-                        solution_found[index_sha]==0;
-                        sem_post(&flags[i]);
+                    break;
+                }
+                //Iterate through all threads
+                for (int i =0; i<MAXTHREADS;i++ ){
+                    //Get the flag
+                    #if(TEST)
+                        printf("                worker %d flag value: %d \n",i,flags2[i]);
+                    #endif
+                    //If thread is ready
+                    if (flags2[i]==0){
                         #if(TEST)
-                            printf("            no more workers needed \n");
+                            printf("            Worker %d given a task! \n",i);
                         #endif
-                        break;
+                        //Set node in array to the next values to search
+                        node_array[i]=*node;
+                        node_array[i].start=current;
+                        node_array[i].end=current+SEARCH_INTERVAL;
+                        current=current+SEARCH_INTERVAL;
+                        if (current>=node->end){
+                            node_array[i].end=node->end;
+                            solution_found[index_sha]==0;
+                            sem_post(&flags[i]);
+                            #if(TEST)
+                                printf("            no more workers needed \n");
+                            #endif
+                            break;
+                        }
+                    //Set flag to indicate thread can begin    
+                        flags2[i]=1;
+                        sem_post(&flags[i]);
                     }
-                //Set flag to indicate thread can begin    
-                    sem_post(&flags[i]);
-                    printf("                flag value: %d \n",flag_value);
-                
                 }
             }
         }
 
 
-
         //bruteforce( node);
         
+    }
+}
+void* brutethread(int* i){
+    while(1){
+       #if(WORKERTEST)
+                printf("                Worker %d waiting \n",*i);
+       #endif
+             
+       sem_wait(&flags[*i]);
+       struct node* pointer= &node_array[*i];
+       #if(WORKERTEST)
+           printf("                 worker %d working in range %d to %d \n",i,pointer->start, pointer->end);
+       #endif
+       if (bruteforce(pointer)){
+          solution_found[pointer->index_for_sha]=0;
+          #if(WORKERTEST)
+                printf("                Worker %d found solution \n",*i);
+          #endif
+       }
+       #if(WORKERTEST)
+                printf("                Worker %d done \n",*i);
+       #endif
+       flags2[*i]=0;
+       //sem_post(&flags[*i]);
+        
+    }
+}
+void makeworkers(){
+     pthread_t thread;
+    for ( int i = 0; i < MAXTHREADS; i++ ) {
+        
+        int *arg = malloc(sizeof(i));
+        if ( arg == NULL ) {
+            fprintf(stderr, "Couldn't allocate memory for thread arg.\n");
+            exit(EXIT_FAILURE);
+        }
+
+        *arg = i;
+        pthread_create(&thread, 0, brutethread, arg);
     }
 }
 void initialize_threads() {
@@ -101,30 +147,11 @@ void initialize_threads() {
     index_sha=0;
     for (int i =0; i<MAXTHREADS; i++){
         sem_init(&flags[i],0,0);
+        flags2[i]=0;
     }
+    makeworkers();
     printf("workers initialized \n");
 }  
-void brutethread(int i){
-    while(1){
-       #if(TEST)
-                printf("                Worker %d waiting \n",i);
-       #endif
-             
-       sem_wait(&flags[i]);
-       struct node* pointer= &node_array[i];
-       if (bruteforce(pointer)){
-          solution_found[pointer->index_for_sha]=0;
-          #if(TEST)
-                printf("                Worker %d found solution \n",i);
-       #endif
-       }
-       #if(TEST)
-                printf("                Worker %d done \n",i);
-       #endif
-       sem_post(&flags[i]);
-        
-    }
-}
 
 void *event_handle(void * ptr){
     initialize_threads();
