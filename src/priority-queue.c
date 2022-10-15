@@ -3,8 +3,12 @@
 
 short listIsEmpty = 1;
 struct node *head;
-
+int recieved=0;
+int sent=0;
 void insert(struct node* newNode, int socket) {
+    #if (TEST)
+        printf("        recieved total: %d \n",++recieved);
+    #endif
     (*newNode).socket=socket;
     // if list is empty, set the new node as the head
     if (listIsEmpty) {
@@ -46,15 +50,23 @@ void insert(struct node* newNode, int socket) {
     #if(TEST)
         printf("Done with insert.\n");
     #endif
+   
 }
 void getFirstElement(struct node** node) {
-    if (listIsEmpty) return;
+    if (listIsEmpty) {
+        listIsEmpty=2;
+        return;
+    } 
     *node = head;
+    #if (TEST)
+        printf("        sent total: %d \n",++sent);
+    #endif
     if ((*head).next == NULL) {
         head = NULL;
         listIsEmpty = 1;
     // if there are multiple nodes, make the node after the head the new head
     } else {
+    
         #if(TEST)
             printf("Head is not the only node.\n");
         #endif

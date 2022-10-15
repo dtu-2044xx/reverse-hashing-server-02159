@@ -69,12 +69,12 @@ void *listener(void* port){
 }
 
 void send_response(uint64_t answer, int client_socket1) {
-    sem_wait(&tcpflag);
+    //sem_wait(&tcpflag);
     #if(TEST)
         printf("send a package \n");
     #endif
     uint64_t msg = htobe64(answer);
     send(client_socket1, &msg, sizeof(msg),0);
-    sem_post(&tcpflag);
+    //sem_post(&tcpflag);
 }
 

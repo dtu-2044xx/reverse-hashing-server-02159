@@ -1,5 +1,5 @@
 #include <pthread.h>
-
+#include <stdio.h>
 #include "event-handler.h"
 #include "bruteforce.h"
 #include "priority-queue.h"
@@ -11,9 +11,12 @@
 
 
 //Ararys for multithreading
-int solution_found[MAXTHREADS] ;
+int solution_found[MAXTHREADS*1000] ;
 struct lookupResult result;
 int index_sha;
+sem_t change_flags;
+sem_t queue;
+
 sem_t flags[MAXTHREADS]; 
 int flags2[MAXTHREADS];
 struct node node_array[MAXTHREADS];
@@ -24,18 +27,26 @@ pthread_cond_t message_recieved_cond = PTHREAD_COND_INITIALIZER;
 int message_initialized =0;
 
  
-void* solveSHA(){
+void solveSHA(){
     #if(TEST)
         printf("            entering solveSHA \n");
     #endif
     struct node *node = (struct node*) malloc(sizeof(struct node));    
+    //locking queue
+    sem_wait(&queue);
     getFirstElement(&node);
-
+    //unlocking queue
+    
+    while(listIsEmpty!=2){
+    sem_post(&queue);
+        
+    //getFirstElement(&node);
     if (node == NULL) printf("Node is NULL.\n");
     else {
         #if(TEST)
-        printf("            Node not null,checking list and breaking into pieces \n");
-    #endif
+            printf("            Node not null,checking list and breaking into pieces \n");
+        #endif
+        
         result=lookup(node->hash);
         if (result.exists){
             #if (TEST)
@@ -77,9 +88,11 @@ void* solveSHA(){
                             printf("            Worker %d given a task! \n",i);
                         #endif
                         //Set node in array to the next values to search
-                        for (int j=0;j<SHA256_DIGEST_LENGTH;j++ ){
+                        /*for (int j=0;j<SHA256_DIGEST_LENGTH;j++ ){
                             node_array[i].hash[j]=node->hash[j];
                         }
+                        */
+                        node_array[i]=*node;
                         node_array[i].start=current;
                         node_array[i].end=current+SEARCH_INTERVAL;
                         node_array[i].index_for_sha=node->index_for_sha;
@@ -87,49 +100,65 @@ void* solveSHA(){
                         
                         current=current+SEARCH_INTERVAL;
                         if (current>=node->end){
-                            node_array[i].end=node->end;
+                            node_array[i].end=(node->end)+1;
+                            sem_wait(&change_flags);
                             solution_found[index_sha]==0;
-                            sem_post(&flags[i]);
+                            sem_post(&change_flags);
                             #if(TEST)
                                 printf("            no more workers needed \n");
                             #endif
-                            break;
-                        }
-                    //Set flag to indicate thread can begin    
+                            
+                        }                    //Set flag to indicate thread can begin    
                         flags2[i]=1;
                         sem_post(&flags[i]);
+                        
                     }
                 }
             }
         }
 
-
+        }
         //bruteforce( node);
+    sem_wait(&queue);
+    getFirstElement(&node);
+    //unlocking queue
         
     }
-    free(node);
+    sem_post(&queue);
+    
+    //free(node);
 }
-void* brutethread(int* i){
+void *brutethread(void * param){
+    
+    int *p = param;
+       
+    int name=*p;
+   
     while(1){
        #if(WORKERTEST)
-                //printf("                Worker %d waiting \n",*i);
+                printf("                Worker %d waiting \n",name);
        #endif
              
-       sem_wait(&flags[*i]);
-       struct node* pointer= &node_array[*i];
+       sem_wait(&flags[name]);
+       struct node* pointer= &node_array[name];
        #if(WORKERTEST)
-           //printf("                 worker %d working in range %d to %d \n",i,pointer->start, pointer->end);
+           printf("                 worker %d working in range %ld to %ld \n",name,pointer->start, pointer->end);
        #endif
        if (bruteforce(pointer)){
+          sem_wait(&change_flags);
           solution_found[pointer->index_for_sha]=0;
+          sem_post(&change_flags);
           #if(WORKERTEST)
-                printf("                Worker %d found solution \n",*i);
+                printf("                Worker %d found solution \n",name);
           #endif
+          //sleep(1);
+
        }
        #if(WORKERTEST)
-                //printf("                Worker %d done \n",*i);
+                printf("                Worker %d done \n",name);
        #endif
-       flags2[*i]=0;
+
+       flags2[name]=0;
        //sem_post(&flags[*i]);
         
     }
@@ -145,7 +174,7 @@ void makeworkers(){
         }
 
         *arg = i;
-        pthread_create(&thread, 0, brutethread, arg);
+        pthread_create(&thread, NULL, brutethread,arg);
     }
 }
 void initialize_threads() {
@@ -155,24 +184,37 @@ void initialize_threads() {
         sem_init(&flags[i],0,0);
         flags2[i]=0;
     }
+    //make flag semiphore
+    sem_init(&change_flags,0,0);
+    sem_post(&change_flags);
+    //make queue semiphore
+    sem_init(&queue,0,0);
+    sem_post(&queue);
+    
     makeworkers();
     printf("workers initialized \n");
 }  
 
 void *event_handle(void * ptr){
     initialize_threads();
-    
-    
-    
+        
     while(1){
     
         pthread_mutex_lock(&message_revieved_lock);
         while(message_initialized==0){
             pthread_cond_wait(&message_recieved_cond,&message_revieved_lock);
         }
-    
+        pthread_mutex_unlock(&message_revieved_lock);
         
-        network_package_recieved1();
+        
+        solveSHA();
+        #if(TEST)
+        printf("Done queueing: %d \n",test_amount_package);
+        #endif
+        #if(TEST)
+            printf("unlocked \n");
+            printf("returning to wait state \n");
+        #endif
         message_initialized=0;
         
     }
@@ -182,7 +224,6 @@ int gotMessage(char message[PACKET_REQUEST_SIZE], int socket){
     
     pthread_mutex_lock(&message_revieved_lock);
    
-    
     socket;
     struct node *newNode = (struct node*) malloc(sizeof(struct node));
     *newNode = parse_request(message);
@@ -190,28 +231,16 @@ int gotMessage(char message[PACKET_REQUEST_SIZE], int socket){
     #if(TEST)
         printf("queueing \n");
     #endif
-    insert(newNode, socket);
     
+    //Locking queue to work on it
+    sem_wait(&queue);
+    insert(newNode, socket);
+    //unlocking queue
+    sem_post(&queue);
     message_initialized=1;
 
     pthread_cond_signal(&message_recieved_cond);
         
     pthread_mutex_unlock(&message_revieved_lock);
     
-}
-
-int network_package_recieved1() {
-    // solvesha();
-    pthread_t findSha;
-    pthread_create(&findSha,NULL,solveSHA,NULL);
-   
-    #if(TEST)
-        printf("Done queueing: %d \n",test_amount_package);
-    #endif
-    pthread_mutex_unlock(&message_revieved_lock);
-    #if(TEST)
-        printf("unlocked \n");
-        printf("returning to wait state \n");
-    #endif
-    return 0;
 }
