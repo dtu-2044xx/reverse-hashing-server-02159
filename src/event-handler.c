@@ -39,13 +39,15 @@ void solveSHA(){
     
     while(listIsEmpty!=2){
     sem_post(&queue);
-    uint64_t range=(node->end)-(node->start);
-    printf("range: ");    
+      
     //getFirstElement(&node);
     if (node == NULL) printf("Node is NULL.\n");
     else {
         #if(TEST)
             printf("            Node not null,checking list and breaking into pieces \n");
+            uint64_t range=(node->end)-(node->start);
+            printf("range: %ld \n",range); 
+        
         #endif
         
         result=lookup(node->hash);

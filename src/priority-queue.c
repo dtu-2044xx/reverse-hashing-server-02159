@@ -6,6 +6,7 @@ struct node *head;
 int recieved=0;
 int sent=0;
 void insert(struct node* newNode, int socket) {
+
     #if (TEST)
         printf("        recieved total: %d \n",++recieved);
     #endif
@@ -25,7 +26,7 @@ void insert(struct node* newNode, int socket) {
             printf("I'm not the only node. ");
         #endif
         // if the new node should be the new head
-        if ((*newNode).urgency <= (*head).urgency) {
+        if ((*newNode).urgency < (*head).urgency) {
             #if(TEST)
                 printf("I should be the new head.\n");
             #endif
@@ -36,7 +37,7 @@ void insert(struct node* newNode, int socket) {
             struct node **currentNode = &head;
             struct node **nextNode = (*head).next == NULL ? NULL : &((*head).next);
             while (1) {
-                if (nextNode == NULL || (*newNode).urgency <= (**nextNode).urgency) {
+                if (nextNode == NULL || (*newNode).urgency < (**nextNode).urgency) {
                     (*newNode).next = nextNode == NULL ? NULL : *nextNode;
                     (**currentNode).next = newNode; // changing the order of this line and the one above makes the new node point to itself
                     break;
