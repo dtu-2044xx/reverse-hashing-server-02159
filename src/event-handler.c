@@ -9,6 +9,9 @@
 #include "solutions.h"
 #include <semaphore.h>
 
+/* Event_handler is used for internal communication of the server
+   
+*/
 
 //Ararys for multithreading
 int solution_found[MAXTHREADS*1000] ;
@@ -16,8 +19,7 @@ struct lookupResult result;
 int index_sha;
 sem_t change_flags;
 sem_t queue;
-
-sem_t flags[MAXTHREADS]; 
+pthread_mutex_t flags[MAXTHREADS]=PTHREAD_MUTEX_INITIALIZER; 
 int flags2[MAXTHREADS];
 struct node node_array[MAXTHREADS];
 
@@ -113,7 +115,8 @@ void solveSHA(){
                             
                         }                    //Set flag to indicate thread can begin    
                         flags2[i]=1;
-                        sem_post(&flags[i]);
+                        //sem_post(&flags[i]);
+                        pthread_mutex_unlock(&flags[i]);
                         
                     }
                 }
@@ -141,8 +144,9 @@ void *brutethread(void * param){
        #if(WORKERTEST)
                 printf("                Worker %d waiting \n",name);
        #endif
-             
-       sem_wait(&flags[name]);
+
+       pthread_mutex_lock(&flags[name]);
+       
        struct node* pointer= &node_array[name];
        #if(WORKERTEST)
            printf("                 worker %d working in range %ld to %ld \n",name,pointer->start, pointer->end);
@@ -162,7 +166,6 @@ void *brutethread(void * param){
        #endif
 
        flags2[name]=0;
-       //sem_post(&flags[*i]);
         
     }
 }
@@ -184,7 +187,9 @@ void initialize_threads() {
     printf("initializing workers \n");
     index_sha=0;
     for (int i =0; i<MAXTHREADS; i++){
-        sem_init(&flags[i],0,0);
+        //setting mutexes
+        //flags[i]=PTHREAD_MUTEX_INITIALIZER;
+        //setting flags, used to show if thread is awailable
         flags2[i]=0;
     }
     //make flag semiphore
