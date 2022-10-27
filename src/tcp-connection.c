@@ -6,7 +6,7 @@
 #include "messages.h"
 #include "solutions.h"
 #include "parse-request.h"
-#include <semaphore.h>
+
 /*
 This file is for handling network input and output.
 

@@ -1,9 +1,6 @@
 #include <stdio.h>
 #include "event-handler.h"
-#include "bruteforce.h"
-#include "priority-queue.h"
 #include "parse-request.h"
-#include "messages.h"
 #include "solutions.h"
 #if (EXPERIMENT==1)
     #include "experiment1/Sha_multithreaded_small_packets.h"

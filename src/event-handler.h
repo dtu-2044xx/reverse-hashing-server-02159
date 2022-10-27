@@ -2,7 +2,6 @@
 #define EVENTHANDLER
 
 #include "messages.h"
-#include <semaphore.h>
 #include <pthread.h>
 
 pthread_mutex_t queue;
