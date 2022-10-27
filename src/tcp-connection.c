@@ -12,6 +12,7 @@ This file is for handling network input and output.
 
 */
 int client_socket;
+int total=1;
 /*  Initialization of network protocol.
     
 */
@@ -88,6 +89,8 @@ void send_response(uint64_t answer, int client_socket1) {
     #if(TEST)
         printf("send a package \n");
     #endif
+    printf("send a package:%d \n",total);
+    total++;
     //Pack data as needed
     uint64_t msg = htobe64(answer);
     //Send message

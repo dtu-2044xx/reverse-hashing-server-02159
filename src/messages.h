@@ -17,6 +17,7 @@
 #define TEST                          0
 #define WORKERTEST                    0
 #define EXPERIMENT                    1
+
 #define SEARCH_INTERVAL               25000    
 #define MAXTHREADS                    12       
 #define PACKET_REQUEST_SIZE           (SHA256_DIGEST_LENGTH + 8 + 8 + 1)
