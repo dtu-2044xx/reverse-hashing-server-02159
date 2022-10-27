@@ -17,5 +17,8 @@ average : 49.250.600
 
 # Experiment 3 - Busy waiting removed
 
+local results:
+3.389.422, 3.342.682, 3.475.611,  3.489.834, 3.392.594 
 
+average : 3.418.029
 # Experiment 4
