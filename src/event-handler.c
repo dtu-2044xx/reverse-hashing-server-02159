@@ -24,6 +24,11 @@ pthread_cond_t message_recieved_cond = PTHREAD_COND_INITIALIZER;
 int message_initialized =0;
 
 int inet_addr(ip); 
+/*
+    First layer of solving SHA
+    Looks for previous solutions
+    Sends to chosen SHA-solver
+*/
 void solveSHA(){
     #if(TEST)
         printf("            entering solveSHA \n");
@@ -35,42 +40,47 @@ void solveSHA(){
     //unlocking queue
     
     while(listIsEmpty!=2){
-    sem_post(&queue);
+        sem_post(&queue);
       
-    //getFirstElement(&node);
-    if (node == NULL) printf("Node is NULL.\n");
-    else {
-        #if(TEST)
-            printf("            Node not null,checking list and breaking into pieces \n");
-            uint64_t range=(node->end)-(node->start);
-            printf("range: %ld \n",range); 
-        
-        #endif
-        
-        result=lookup(node->hash);
-        if (result.exists){
-            #if (TEST)
-                printf("found one in table! \n");
+        //getFirstElement(&node);
+        if (node == NULL){
+             printf("Node is NULL.\n");
+        } else {
+            #if(TEST)
+                printf("            Node not null,checking list and breaking into pieces \n");
+                uint64_t range=(node->end)-(node->start);
+                printf("range: %ld \n",range); 
             #endif
-            send_response(result.value,node->socket);
-        } else{
-            solveSHAMultithreadedSmallPackets(node);
+            result=lookup(node->hash);
+            if (result.exists){
+                #if (TEST)
+                    printf("found one in table! \n");
+                #endif
+                send_response(result.value,node->socket);
+            } else{
+                #if (EXPERIMENT==0)
+                    bruteforce( node);        
+                #endif
+                #if (EXPERIMENT==1)
+                    solveSHAMultithreadedSmallPackets(node);        
+                #endif
+                
+            }
         }
 
-        }
-        //bruteforce( node);
-    sem_wait(&queue);
-    getFirstElement(&node);
-    //unlocking queue
-        
+        sem_wait(&queue);
+        getFirstElement(&node);
+        //unlocking queue
     }
     sem_post(&queue);
-    
     //free(node);
 }
 
 void *event_handle(void * ptr){
-    initialize_threads();        
+    #if (EXPERIMENT==1)
+        //initialize threads for Sha_multithreaded_small_packets
+        initialize_threads();        
+    #endif
     while(1){
     
         pthread_mutex_lock(&message_revieved_lock);
