@@ -10,7 +10,7 @@ Our results on the DTU server was
 average : 49.250.600
 
 # Experiment 1 - Splitting each task into small bits, solving one SHA at a time
-
+10573049
 
 # Experiment 2 - Mutexes faster than semiphores
 local results
