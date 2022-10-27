@@ -8,6 +8,7 @@
 #include "messages.h"
 #include "solutions.h"
 #include "Sha_multithreaded_small_packets.h"
+#include "Sha_multithreaded_small_packets_no_busy.h"
 
 /* Event_handler is used for internal communication of the server
    
