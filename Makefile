@@ -25,10 +25,10 @@ obj/priority-queue.o: src/priority-queue.c src/priority-queue.h
 
 obj/solutions.o: src/solutions.c src/solutions.h
 	gcc -c src/solutions.c -o $@
-obj/Sha_multithreaded_small_packets.o: src/Sha_multithreaded_small_packets.c src/Sha_multithreaded_small_packets.h
-	gcc -c src/Sha_multithreaded_small_packets.c -o $@
-obj/Sha_multithreaded_small_packets_no_busy.o: src/Sha_multithreaded_small_packets_no_busy.c src/Sha_multithreaded_small_packets_no_busy.h
-	gcc -c src/Sha_multithreaded_small_packets_no_busy.c -o $@
+obj/Sha_multithreaded_small_packets.o: src/experiment1/Sha_multithreaded_small_packets.c src/experiment1/Sha_multithreaded_small_packets.h
+	gcc -c src/experiment1/Sha_multithreaded_small_packets.c -o $@
+obj/Sha_multithreaded_small_packets_no_busy.o: src/experiment2/Sha_multithreaded_small_packets_no_busy.c src/experiment2/Sha_multithreaded_small_packets_no_busy.h
+	gcc -c src/experiment2/Sha_multithreaded_small_packets_no_busy.c -o $@
 
 
 clean:

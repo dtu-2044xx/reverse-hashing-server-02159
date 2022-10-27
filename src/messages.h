@@ -14,9 +14,9 @@
 
 #include <openssl/sha.h>
 
-#define TEST                          0
-#define WORKERTEST                    0
-#define EXPERIMENT                    3
+#define TEST                          1
+#define WORKERTEST                    1
+#define EXPERIMENT                    2
 
 #define SEARCH_INTERVAL               25000    
 #define MAXTHREADS                    12       

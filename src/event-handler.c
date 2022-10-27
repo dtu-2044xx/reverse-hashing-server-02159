@@ -5,11 +5,11 @@
 #include "parse-request.h"
 #include "messages.h"
 #include "solutions.h"
-#if (EXPERIMENT==2)
-    #include "Sha_multithreaded_small_packets.h"
+#if (EXPERIMENT==1)
+    #include "experiment1/Sha_multithreaded_small_packets.h"
 #endif
-#if (EXPERIMENT==3)
-    #include "Sha_multithreaded_small_packets_no_busy.h"
+#if (EXPERIMENT==2)
+    #include "experiment2/Sha_multithreaded_small_packets_no_busy.h"
 #endif
 /* Event_handler is used for internal communication of the server
    

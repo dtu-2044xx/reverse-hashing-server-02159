@@ -1,26 +1,29 @@
-#include "messages.h"
-#if (EXPERIMENT==2)
-#include "priority-queue.h"
-#include "Sha_multithreaded_small_packets.h"
+#include "../messages.h"
+#if (EXPERIMENT==3)
+#include "../priority-queue.h"
+#include "Sha_multithreaded_small_packets_no_busy.h"
 #include <pthread.h>
 #include <semaphore.h>
-#include "bruteforce.h"
-#include "event-handler.h"
-#include "solutions.h"
-#include "tcp-connection.h"
+#include "../bruteforce.h"
+#include "../event-handler.h"
+#include "../solutions.h"
+#include "../tcp-connection.h"
 
 
 pthread_mutex_t flags[MAXTHREADS]=PTHREAD_MUTEX_INITIALIZER; 
+
 struct lookupResult result;
 int index_sha;
+int sha_threads_awailable;
 //Ararys for multithreading
 int solution_found[MAXTHREADS*1000] ;
 int flags2[MAXTHREADS];
 struct node node_array[MAXTHREADS];
 
-int inet_addr(); 
-
 sem_t change_flags;
+sem_t awailable_threads;
+
+int inet_addr(); 
 void solveSHAMultithreadedSmallPackets(struct node* node){
     index_sha++;
     if (index_sha>=MAXTHREADS){
@@ -44,14 +47,28 @@ void solveSHAMultithreadedSmallPackets(struct node* node){
             #endif
             break;
         }
+        //locking if no threads are awailable
         //Iterate through all threads
+        #if (TEST)
+            sem_getvalue(&awailable_threads,&sha_threads_awailable);
+            printf("treads awailable: %d \n",sha_threads_awailable);
+        #endif
+        sem_wait(&awailable_threads);
+        #if (TEST)
+            sem_getvalue(&awailable_threads,&sha_threads_awailable);
+            printf("after wait awailable %d: \n",sha_threads_awailable);
+        #endif
+        sem_post(&awailable_threads);
+       
         for (int i =0; i<MAXTHREADS;i++ ){
+            
             //Get the flag
             #if(TEST)
                 printf("                worker %d flag value: %d \n",i,flags2[i]);
             #endif
             //If thread is ready
             if (flags2[i]==0){
+                
                 #if(TEST)
                     printf("            Worker %d given a task! \n",i);
                 #endif
@@ -65,25 +82,30 @@ void solveSHAMultithreadedSmallPackets(struct node* node){
                 node_array[i].end=current+SEARCH_INTERVAL;
                 node_array[i].index_for_sha=node->index_for_sha;
                 node_array[i].socket=node->socket;
-                        
-                        current=current+SEARCH_INTERVAL;
-                        if (current>=node->end){
-                            node_array[i].end=(node->end)+1;
-                            sem_wait(&change_flags);
-                            solution_found[index_sha]==0;
-                            sem_post(&change_flags);
-                            #if(TEST)
-                                printf("            no more workers needed \n");
-                            #endif
-                            
-                        }                    //Set flag to indicate thread can begin    
+                current=current+SEARCH_INTERVAL;
+                    if (current>=node->end){
+                        node_array[i].end=(node->end)+1;
+                        sem_wait(&change_flags);
+                        solution_found[index_sha]==0;
+                        sem_post(&change_flags);
+                        #if(TEST)
+                            printf("            no more workers needed \n");
+                        #endif
                         flags2[i]=1;
-                        //sem_post(&flags[i]);
+                        sem_wait(&awailable_threads);
+        
                         pthread_mutex_unlock(&flags[i]);
+                        break;
                         
-                    }
+                    }                    //Set flag to indicate thread can begin    
+                    flags2[i]=1;
+                    sem_wait(&awailable_threads);
+        
+                    pthread_mutex_unlock(&flags[i]);
+                        
                 }
-            }    
+            }
+        }    
 }
 void *brutethread(void * param){
     
@@ -95,7 +117,6 @@ void *brutethread(void * param){
        #if(WORKERTEST)
                 printf("                Worker %d waiting \n",name);
        #endif
-
        pthread_mutex_lock(&flags[name]);
        
        struct node* pointer= &node_array[name];
@@ -112,27 +133,34 @@ void *brutethread(void * param){
           //sleep(1);
 
        }
-       #if(WORKERTEST)
+        #if(WORKERTEST)
                 printf("                Worker %d done \n",name);
-       #endif
-
-       flags2[name]=0;
-        
+        #endif
+        flags2[name]=0;
+        sem_post(&awailable_threads);
+        #if (TEST)
+            sem_getvalue(&awailable_threads,&sha_threads_awailable);
+            printf("working treads awailable: %d \n",sha_threads_awailable);
+        #endif
     }
+
+    
 }
 void initialize_threads() {
     printf("initializing workers \n");
     index_sha=0;
+    sem_init(&awailable_threads,0,0);
     for (int i =0; i<MAXTHREADS; i++){
         //setting mutexes
         //flags[i]=PTHREAD_MUTEX_INITIALIZER;
         //setting flags, used to show if thread is awailable
         flags2[i]=0;
+        
     }
     //make flag semiphore
     sem_init(&change_flags,0,0);
     sem_post(&change_flags);
-    //make queue semiphore
+    
     
     makeworkers();
     printf("workers initialized \n");
@@ -180,12 +208,7 @@ void solveSHA(){
                 #endif
                 send_response(result.value,node->socket);
             } else{
-                #if (EXPERIMENT==0)
-                    bruteforce(node);        
-                #endif
-                #if (EXPERIMENT==1)
                     solveSHAMultithreadedSmallPackets(node);        
-                #endif
                 
             }
         }
