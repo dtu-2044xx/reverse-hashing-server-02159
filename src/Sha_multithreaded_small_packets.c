@@ -14,6 +14,8 @@ struct node node_array[MAXTHREADS];
 pthread_mutex_t flags[MAXTHREADS]=PTHREAD_MUTEX_INITIALIZER; 
 
 sem_t change_flags;
+sem_t awailable_threads;
+
 void solveSHAMultithreadedSmallPackets(struct node* node){
     index_sha++;
     if (index_sha>=MAXTHREADS){
@@ -37,6 +39,10 @@ void solveSHAMultithreadedSmallPackets(struct node* node){
             #endif
             break;
         }
+        //locking if no threads are awailable
+        int value1;
+        sem_getvalue(&awailable_threads,&value1); 
+        sem_wait(&awailable_threads);
         //Iterate through all threads
         for (int i =0; i<MAXTHREADS;i++ ){
             //Get the flag
@@ -110,24 +116,27 @@ void *brutethread(void * param){
        #endif
 
        flags2[name]=0;
-        
+       sem_post(&awailable_threads);
     }
+
+    
 }
 void initialize_threads() {
     printf("initializing workers \n");
     index_sha=0;
+    sem_init(&awailable_threads,0,MAXTHREADS);
+    
     for (int i =0; i<MAXTHREADS; i++){
         //setting mutexes
         //flags[i]=PTHREAD_MUTEX_INITIALIZER;
         //setting flags, used to show if thread is awailable
         flags2[i]=0;
+        
     }
     //make flag semiphore
     sem_init(&change_flags,0,0);
     sem_post(&change_flags);
-    //make queue semiphore
-    sem_init(&queue,0,0);
-    sem_post(&queue);
+    
     
     makeworkers();
     printf("workers initialized \n");

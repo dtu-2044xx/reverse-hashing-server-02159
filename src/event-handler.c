@@ -16,7 +16,7 @@
 struct lookupResult result;
 int index_sha;
 
-sem_t queue;
+pthread_mutex_t queue= PTHREAD_MUTEX_INITIALIZER;
 
 int test_amount_package=0;
 pthread_mutex_t message_revieved_lock = PTHREAD_MUTEX_INITIALIZER;
@@ -35,12 +35,12 @@ void solveSHA(){
     #endif
     struct node *node = (struct node*) malloc(sizeof(struct node));    
     //locking queue
-    sem_wait(&queue);
+    pthread_mutex_lock(&queue);
     getFirstElement(&node);
     //unlocking queue
     
     while(listIsEmpty!=2){
-        sem_post(&queue);
+        pthread_mutex_unlock(&queue);
       
         //getFirstElement(&node);
         if (node == NULL){
@@ -59,7 +59,7 @@ void solveSHA(){
                 send_response(result.value,node->socket);
             } else{
                 #if (EXPERIMENT==0)
-                    bruteforce( node);        
+                    bruteforce(node);        
                 #endif
                 #if (EXPERIMENT==1)
                     solveSHAMultithreadedSmallPackets(node);        
@@ -68,15 +68,17 @@ void solveSHA(){
             }
         }
 
-        sem_wait(&queue);
+        pthread_mutex_lock(&queue);
         getFirstElement(&node);
         //unlocking queue
     }
-    sem_post(&queue);
+    pthread_mutex_unlock(&queue);
     //free(node);
 }
 
 void *event_handle(void * ptr){
+
+    
     #if (EXPERIMENT==1)
         //initialize threads for Sha_multithreaded_small_packets
         initialize_threads();        
@@ -92,7 +94,6 @@ void *event_handle(void * ptr){
         
         solveSHA();
         #if(TEST)
-        printf("Done queueing: %d \n",test_amount_package);
         #endif
         #if(TEST)
             printf("unlocked \n");
@@ -102,9 +103,12 @@ void *event_handle(void * ptr){
         
     }
 }
-
+/* Package recieved from network
+   Package will be put in queue
+   Main thread will be informed 
+*/
 int gotMessage(char message[PACKET_REQUEST_SIZE], int socket){
-    
+    //locking 
     pthread_mutex_lock(&message_revieved_lock);
    
     socket;
@@ -116,12 +120,14 @@ int gotMessage(char message[PACKET_REQUEST_SIZE], int socket){
     #endif
     
     //Locking queue to work on it
-    sem_wait(&queue);
+    pthread_mutex_lock(&queue);
     insert(newNode, socket);
     //unlocking queue
-    sem_post(&queue);
+    pthread_mutex_unlock(&queue);
+            
     message_initialized=1;
-
+    //printf("Done queueing: %d \n",test_amount_package);
+       
     pthread_cond_signal(&message_recieved_cond);
         
     pthread_mutex_unlock(&message_revieved_lock);

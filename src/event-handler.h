@@ -4,7 +4,7 @@
 #include "messages.h"
 #include <semaphore.h>
 
-sem_t queue;
+pthread_mutex_t queue;
 void *event_handle(void *ptr);
 int gotMessage(char message[PACKET_REQUEST_SIZE],int socket);
 #endif
