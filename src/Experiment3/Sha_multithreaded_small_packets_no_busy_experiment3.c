@@ -1,7 +1,7 @@
 #include "../messages.h"
 #if (EXPERIMENT==3)
 #include "../priority-queue.h"
-#include "Sha_multithreaded_small_packets_no_busy.h"
+#include "Sha_multithreaded_small_packets_no_busy_experiment3.h"
 #include <pthread.h>
 #include <semaphore.h>
 #include "../bruteforce.h"
@@ -20,7 +20,9 @@ int solution_found[MAXTHREADS*1000] ;
 int flags2[MAXTHREADS];
 struct node node_array[MAXTHREADS];
 
-sem_t change_flags;
+pthread_mutex_t change_flags=PTHREAD_MUTEX_INITIALIZER; 
+
+//counter for # of threads ready for new job
 sem_t awailable_threads;
 
 int inet_addr(); 
@@ -85,9 +87,9 @@ void solveSHAMultithreadedSmallPackets(struct node* node){
                 current=current+SEARCH_INTERVAL;
                     if (current>=node->end){
                         node_array[i].end=(node->end)+1;
-                        sem_wait(&change_flags);
+                        pthread_mutex_lock(&change_flags);
                         solution_found[index_sha]==0;
-                        sem_post(&change_flags);
+                        pthread_mutex_unlock(&change_flags);
                         #if(TEST)
                             printf("            no more workers needed \n");
                         #endif
@@ -124,9 +126,9 @@ void *brutethread(void * param){
            printf("                 worker %d working in range %ld to %ld \n",name,pointer->start, pointer->end);
        #endif
        if (bruteforce(pointer)){
-          sem_wait(&change_flags);
+          pthread_mutex_lock(&change_flags);
           solution_found[pointer->index_for_sha]=0;
-          sem_post(&change_flags);
+          pthread_mutex_unlock(&change_flags);
           #if(WORKERTEST)
                 printf("                Worker %d found solution \n",name);
           #endif
@@ -158,8 +160,6 @@ void initialize_threads() {
         
     }
     //make flag semiphore
-    sem_init(&change_flags,0,0);
-    sem_post(&change_flags);
     
     
     makeworkers();
