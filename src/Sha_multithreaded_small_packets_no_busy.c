@@ -1,22 +1,29 @@
 #include "messages.h"
+#if (EXPERIMENT==3)
 #include "priority-queue.h"
 #include "Sha_multithreaded_small_packets.h"
 #include <pthread.h>
 #include <semaphore.h>
 #include "bruteforce.h"
 #include "event-handler.h"
+#include "solutions.h"
+#include "tcp-connection.h"
 
+
+pthread_mutex_t flags[MAXTHREADS]=PTHREAD_MUTEX_INITIALIZER; 
+
+struct lookupResult result;
 int index_sha;
 int sha_threads_awailable;
 //Ararys for multithreading
 int solution_found[MAXTHREADS*1000] ;
 int flags2[MAXTHREADS];
 struct node node_array[MAXTHREADS];
-pthread_mutex_t flags[MAXTHREADS]=PTHREAD_MUTEX_INITIALIZER; 
 
 sem_t change_flags;
 sem_t awailable_threads;
 
+int inet_addr(); 
 void solveSHAMultithreadedSmallPackets(struct node* node){
     index_sha++;
     if (index_sha>=MAXTHREADS){
@@ -172,5 +179,46 @@ void makeworkers(){
         pthread_create(&thread, NULL, brutethread,arg);
     }
 }
+void solveSHA(){
+    #if(TEST)
+        printf("            entering solveSHA \n");
+    #endif
+    struct node *node = (struct node*) malloc(sizeof(struct node));    
+    //locking queue
+    pthread_mutex_lock(&queue);
+    getFirstElement(&node);
+    //unlocking queue
+    
+    while(listIsEmpty!=2){
+        pthread_mutex_unlock(&queue);
+      
+        //getFirstElement(&node);
+        if (node == NULL){
+             printf("Node is NULL.\n");
+        } else {
+            #if(TEST)
+                printf("            Node not null,checking list and breaking into pieces \n");
+                uint64_t range=(node->end)-(node->start);
+                printf("range: %ld \n",range); 
+            #endif
+            result=lookup(node->hash);
+            if (result.exists){
+                #if (TEST)
+                    printf("found one in table! \n");
+                #endif
+                send_response(result.value,node->socket);
+            } else{
+                    solveSHAMultithreadedSmallPackets(node);        
+                
+            }
+        }
 
+        pthread_mutex_lock(&queue);
+        getFirstElement(&node);
+        //unlocking queue
+    }
+    pthread_mutex_unlock(&queue);
+    //free(node);
+}
+#endif
 
