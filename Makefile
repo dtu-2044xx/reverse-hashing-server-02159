@@ -1,6 +1,6 @@
 LIBS =  -lpthread -lssl -lcrypto -lrt
 OUTPUT = server
-OBJS = obj/server.o obj/bruteforce.o obj/event-handler.o obj/tcp-connection.o obj/parse-request.o obj/priority-queue.o obj/solutions.o
+OBJS = obj/server.o obj/bruteforce.o obj/event-handler.o obj/tcp-connection.o obj/parse-request.o obj/priority-queue.o obj/solutions.o obj/Sha_multithreaded_small_packets.o
 
 $(OUTPUT): $(OBJS)
 	gcc $(OBJS) -o $@ $(LIBS) -O3
@@ -25,6 +25,9 @@ obj/priority-queue.o: src/priority-queue.c src/priority-queue.h
 
 obj/solutions.o: src/solutions.c src/solutions.h
 	gcc -c src/solutions.c -o $@
+obj/Sha_multithreaded_small_packets.o: src/Sha_multithreaded_small_packets.c src/Sha_multithreaded_small_packets.h
+	gcc -c src/Sha_multithreaded_small_packets.c -o $@
+
 
 clean:
 	rm obj/* server

@@ -15,6 +15,8 @@ int client_socket;
 /*  Initialization of network protocol.
     
 */
+
+int inet_addr();
 int initialize_network(void* port){
     printf("initializing network connection \n");
     
