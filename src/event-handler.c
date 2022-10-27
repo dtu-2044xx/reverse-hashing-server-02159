@@ -23,7 +23,6 @@ pthread_mutex_t message_revieved_lock = PTHREAD_MUTEX_INITIALIZER;
 pthread_cond_t message_recieved_cond = PTHREAD_COND_INITIALIZER;
 int message_initialized =0;
 
-int inet_addr(ip); 
 /*
     First layer of solving SHA
     Looks for previous solutions

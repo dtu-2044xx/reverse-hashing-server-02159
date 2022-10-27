@@ -13,6 +13,7 @@ int flags2[MAXTHREADS];
 struct node node_array[MAXTHREADS];
 pthread_mutex_t flags[MAXTHREADS]=PTHREAD_MUTEX_INITIALIZER; 
 
+int inet_addr(); 
 sem_t change_flags;
 void solveSHAMultithreadedSmallPackets(struct node* node){
     index_sha++;
