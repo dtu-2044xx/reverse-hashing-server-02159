@@ -25,12 +25,15 @@ obj/priority-queue.o: src/priority-queue.c src/priority-queue.h
 
 obj/solutions.o: src/solutions.c src/solutions.h
 	gcc -c src/solutions.c -o $@
-obj/Sha_multithreaded_small_packets.o: src/experiment1/Sha_multithreaded_small_packets.c src/experiment1/Sha_multithreaded_small_packets.h
-	gcc -c src/experiment1/Sha_multithreaded_small_packets.c -o $@
-obj/Sha_multithreaded_small_packets_no_busy.o: src/experiment2/Sha_multithreaded_small_packets_no_busy.c src/experiment2/Sha_multithreaded_small_packets_no_busy.h
-	gcc -c src/experiment2/Sha_multithreaded_small_packets_no_busy.c -o $@
-obj/Sha_multithreaded_small_packets_no_busy_experiment3.o: src/experiment3/Sha_multithreaded_small_packets_no_busy_experiment3.c src/experiment3/Sha_multithreaded_small_packets_no_busy_experiment3.h
-	gcc -c src/experiment3/Sha_multithreaded_small_packets_no_busy_experiment3.c -o $@
+
+obj/Sha_multithreaded_small_packets.o: src/Experiment1/Sha_multithreaded_small_packets.c src/Experiment1/Sha_multithreaded_small_packets.h
+	gcc -c src/Experiment1/Sha_multithreaded_small_packets.c -o $@
+
+obj/Sha_multithreaded_small_packets_no_busy.o: src/Experiment2/Sha_multithreaded_small_packets_no_busy.c src/Experiment2/Sha_multithreaded_small_packets_no_busy.h
+	gcc -c src/Experiment2/Sha_multithreaded_small_packets_no_busy.c -o $@
+
+obj/Sha_multithreaded_small_packets_no_busy_experiment3.o: src/Experiment3/Sha_multithreaded_small_packets_no_busy_experiment3.c src/Experiment3/Sha_multithreaded_small_packets_no_busy_experiment3.h
+	gcc -c src/Experiment3/Sha_multithreaded_small_packets_no_busy_experiment3.c -o $@
 
 clean:
 	rm obj/* server
