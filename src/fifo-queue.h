@@ -1,3 +1,5 @@
+#ifndef FIFO
+#define FIFO
 #include "priority-queue.h"
 
 typedef struct fifo_node {
@@ -14,3 +16,4 @@ typedef struct fifo_queue {
 
 void push(struct fifo_queue* queue, struct node* req);
 struct node* pop(struct fifo_queue* queue);
+#endif
