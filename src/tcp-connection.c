@@ -55,7 +55,7 @@ void *listener(void* port){
         #if (TEST)
             printf("found one in table! \n");
         #endif
-        return_to_network(result.value,client_socket);
+        send_response(result.value,client_socket);
     } else{
         gotMessage(recvMsg,client_socket);
     }

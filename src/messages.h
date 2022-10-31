@@ -4,6 +4,7 @@
 
 #if defined(__linux__)
   #include <endian.h>
+  #include <openssl/sha.h>
 #elif defined(__APPLE__)
   #include <libkern/OSByteOrder.h>
   #define htobe64(x) OSSwapHostToBigInt64(x)
@@ -12,9 +13,12 @@
   #define le64toh(x) OSSwapLittleToHostInt64(x)
 #endif
 
-#include <openssl/sha.h>
+#define TEST                          0
+#define WORKERTEST                    0
+#define EXPERIMENT                    4
 
-#define TEST 0
+#define SEARCH_INTERVAL               25000    
+#define MAXTHREADS                    24       
 #define PACKET_REQUEST_SIZE           (SHA256_DIGEST_LENGTH + 8 + 8 + 1)
 #define PACKET_REQUEST_HASH_OFFSET    0
 #define PACKET_REQUEST_START_OFFSET   (SHA256_DIGEST_LENGTH)

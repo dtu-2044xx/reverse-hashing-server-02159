@@ -1,6 +1,6 @@
 LIBS =  -lpthread -lssl -lcrypto
 OUTPUT = server
-OBJS = obj/server.o obj/bruteforce.o obj/event-handler.o obj/tcp-connection.o obj/parse-request.o obj/priority-queue.o obj/solutions.o obj/fifo-queue.o obj/threadpool.o
+OBJS = obj/server.o obj/bruteforce.o obj/event-handler.o obj/tcp-connection.o obj/parse-request.o obj/priority-queue.o obj/solutions.o obj/fifo-queue.o obj/threadpool.o obj/Multiple_thread_pools_experiment_4.o
 
 $(OUTPUT): $(OBJS)
 	gcc $(OBJS) -o $@ $(LIBS) -O3
@@ -31,6 +31,9 @@ obj/priority-queue.o: src/priority-queue.c src/priority-queue.h
 
 obj/solutions.o: src/solutions.c src/solutions.h
 	gcc -c src/solutions.c -o $@
+
+obj/Multiple_thread_pools_experiment_4.o: src/Experiment4/Multiple_thread_pools_experiment_4.c src/Experiment4/Multiple_thread_pools_experiment_4.h
+	gcc -c src/Experiment4/Multiple_thread_pools_experiment_4.c -o $@
 
 clean:
 	rm obj/* server
