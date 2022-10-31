@@ -3,48 +3,34 @@
 #include <pthread.h>
 #include <stdio.h>
 #include <stdlib.h>
-
 #include "bruteforce.h"
 
 uint64_t* bruteforce(uint8_t recvHash[], uint64_t start, uint64_t end, uint64_t* req_answer, pthread_mutex_t* req_answer_mutex) {
-    printf("[BRUTEFORCE] Starting bruteforce\n");
-    // Variables for storing the possible and actual answers.
-    uint64_t answer;
-    uint8_t been_found = 0;
-    uint64_t* return_answer = NULL;
+    uint64_t answer = start;                                                // Stores all possible answers.
+    uint8_t been_found = 0;                                                 // "Boolean" indicating if the answer has been found, even if it was another thread.
+    uint64_t* return_answer = NULL;                                         // Pointer to the actual answer (if not null by the end).
 
-    pthread_mutex_lock(req_answer_mutex);
-    if (req_answer != NULL) been_found = 1;
-    pthread_mutex_unlock(req_answer_mutex);
+    pthread_mutex_lock(req_answer_mutex);                                   // Lock the answer.
+    if (req_answer != NULL) been_found = 1;                                 // Check if null, if not then the answer has been found by another thread.
+    pthread_mutex_unlock(req_answer_mutex);                                 // Unlock the answer.
 
-    // Loop through all numbers between start and end.
-    printf("[BRUTEFORCE] Starting loop. Been found = %d\n", been_found);
-    for (answer = start; answer<=end && !been_found; answer++) {
-        // printf("[BRUTEFORCE]: Trying to hash %lu\n", answer);
-
-        // Convert the number in start to an unsigned char array for the SHA256 method.
-        unsigned char valueToHash[sizeof(answer)];
-        memcpy(valueToHash, &answer, sizeof(answer));
-
-        // Hash the value.
-        uint8_t hash[SHA256_DIGEST_LENGTH];
-        SHA256(valueToHash, sizeof(valueToHash), hash);
-
-        // Compare the resulting hash with the received one. Break loop iff they are equal.
-        int comparisonRes = memcmp(hash, recvHash, SHA256_DIGEST_LENGTH);
-        if (comparisonRes == 0) {
-            printf("[BRUTEFORCE] Found the answer: %ld\n", answer);
-            been_found = 1;
-            pthread_mutex_lock(req_answer_mutex);
-            return_answer = malloc(sizeof(uint8_t));
-            *return_answer = answer;
-            pthread_mutex_unlock(req_answer_mutex);
+    for (answer = start; answer<=end && !been_found; answer++) {            // Try out all possible answers.
+        unsigned char valueToHash[sizeof(answer)];                          // Char array of value to hash.
+        memcpy(valueToHash, &answer, sizeof(answer));                       // Copy the answer to try into said array.
+        uint8_t hash[SHA256_DIGEST_LENGTH];                                 // Stores the SHA256 hashing result.
+        SHA256(valueToHash, sizeof(valueToHash), hash);                     // Hash the possible answer.
+        int comparisonRes = memcmp(hash, recvHash, SHA256_DIGEST_LENGTH);   // Compare the hash result with the client's hash.
+        if (comparisonRes == 0) {                                           // Check if the hashes were equal.
+            been_found = 1;                                                 // Indicate the answer has been found.
+            pthread_mutex_lock(req_answer_mutex);                           // Lock the answer.
+            return_answer = malloc(sizeof(uint8_t));                        // Allocate space for the answer integer.
+            *return_answer = answer;                                        // Save the answer value.
+            pthread_mutex_unlock(req_answer_mutex);                         // Unlock the answer.
             break;
         };
-        pthread_mutex_lock(req_answer_mutex);
-        if (req_answer != NULL) been_found = 1;
-        pthread_mutex_unlock(req_answer_mutex);
+        pthread_mutex_lock(req_answer_mutex);                               // Lock the answer.
+        if (req_answer != NULL) been_found = 1;                             // Check if answer has been found.
+        pthread_mutex_unlock(req_answer_mutex);                             // Unlock the answer.
     }
-    printf("[BRUTEFORCE] Loop ended. Been found = %d = %p\n", been_found, req_answer);
     return return_answer;
 }
