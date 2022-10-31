@@ -7,10 +7,21 @@
 #include "solutions.h"
 #include "parse-request.h"
 
-int inet_addr();
+/*
+This file is for handling network input and output.
 
+*/
+int client_socket;
+int total=1;
+/*  Initialization of network protocol.
+    
+*/
+
+int inet_addr();
 int initialize_network(void* port){
     printf("initializing network connection \n");
+    
+    //setting default ip, if user don't specify
     char *ip = "192.168.101.10";
 
     // Create server socket
@@ -28,7 +39,11 @@ int initialize_network(void* port){
     printf("Connection establised \n");
     return server_socket;
 }
-int client_socket;
+/*
+    Network listener
+    This handles the incomming trafic.
+
+*/
 void *listener(void* port){
     printf("Starting listener \n");
     int server_socket = initialize_network(port);
@@ -46,29 +61,40 @@ void *listener(void* port){
         #if(TEST)
             printf("Package revieced \n");
         #endif
+        //create a node struct for the data
         struct node req;
-   
         req= parse_request(recvMsg);
-               struct lookupResult result;
-    result=lookup(req.hash);
+        
+        //Check if we have already done this SHA
+        struct lookupResult result;
+        result=lookup(req.hash);
+    // if we have calculated, we send reply imidiately
     if (result.exists){
         #if (TEST)
             printf("found one in table! \n");
         #endif
         send_response(result.value,client_socket);
     } else{
+        // deliver message to event_handler
         gotMessage(recvMsg,client_socket);
     }
        
     }
     return NULL;
 }
-
+/*
+    function for sending message to client
+*/
 void send_response(uint64_t answer, int client_socket1) {
     #if(TEST)
-        printf("send a package \n");
+        printf("send a package:%d \n",total);
+        total++;
     #endif
+
+    //Pack data as needed
     uint64_t msg = htobe64(answer);
+    //Send message
+    
     send(client_socket1, &msg, sizeof(msg),0);
 }
 

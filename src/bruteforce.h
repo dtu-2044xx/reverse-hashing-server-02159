@@ -2,6 +2,11 @@
 #define BRUTEFORCE
 
 #include <stdint.h>
+#include "messages.h"
 
+#if (EXPERIMENT==4)
 uint64_t* bruteforce(uint8_t recvHash[], uint64_t start, uint64_t end, uint64_t* req_answer, pthread_mutex_t* req_answer_mutex);
+#else
+int bruteforce();
+#endif
 #endif

@@ -3,8 +3,12 @@
 #include <pthread.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include "priority-queue.h" 
 #include "bruteforce.h"
+#include "solutions.h"
+#include "tcp-connection.h"
 
+#if (EXPERIMENT==4)
 uint64_t* bruteforce(uint8_t recvHash[], uint64_t start, uint64_t end, uint64_t* req_answer, pthread_mutex_t* req_answer_mutex) {
     uint64_t answer = start;                                                // Stores all possible answers.
     uint8_t been_found = 0;                                                 // "Boolean" indicating if the answer has been found, even if it was another thread.
@@ -34,3 +38,34 @@ uint64_t* bruteforce(uint8_t recvHash[], uint64_t start, uint64_t end, uint64_t*
     }
     return return_answer;
 }
+#else
+int bruteforce(struct node* node) {
+    int status=0;
+    // Variables for storing the possible and actual answers.
+    uint64_t answer;
+    // Loop through all numbers between start and end.
+    for (answer = node->start; answer<node->end; answer++) {
+        //printf("[Bruteforce]: Trying to hash %lu\n", answer);
+
+        // Convert the number in start to an unsigned char array for the SHA256 method.
+        unsigned char valueToHash[sizeof(answer)];
+        memcpy(valueToHash, &answer, sizeof(answer));
+
+        // Hash the value.
+        uint8_t hash[SHA256_DIGEST_LENGTH];
+        SHA256(valueToHash, sizeof(valueToHash), hash);
+
+        // Compare the resulting hash with the received one. Break loop iff they are equal.
+        int comparisonRes = memcmp(hash, node->hash, SHA256_DIGEST_LENGTH);
+        if (comparisonRes == 0) {
+            pushSolution((*node).hash, answer);
+            int socket=(*node).socket;
+            //free(node); // the fields of the structure can still be accessed after this, so is this done correctly?
+            send_response(answer, socket);;
+            status=1;
+            break;
+        }
+    }
+    return status;
+}
+#endif
