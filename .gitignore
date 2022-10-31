@@ -12,3 +12,7 @@ tests/output.txt
 
 # VS Code folder
 .vscode
+
+# s204490 local files
+run-client-local.sh
+notes.md
