@@ -27,8 +27,6 @@ int bruteforce(struct node* node) {
             pushSolution((*node).hash, answer);
             int socket=(*node).socket;
             //free(node); // the fields of the structure can still be accessed after this, so is this done correctly?
-            uint64_t solut= answer - node->start2;
-            printf("found solution: %ld \n",solut);
             send_response(answer, socket);
             status=1;
             break;

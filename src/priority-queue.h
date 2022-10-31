@@ -11,8 +11,6 @@ struct node {
     uint64_t start;
     uint64_t end;
     uint64_t urgency;
-    uint64_t end2;
-    uint64_t start2;
     struct node *next;
     int socket;
     int index_for_sha;
