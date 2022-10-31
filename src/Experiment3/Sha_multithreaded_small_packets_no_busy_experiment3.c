@@ -38,6 +38,9 @@ void solveSHAMultithreadedSmallPackets(struct node* node){
 
     uint64_t current=node->start;
     while(solution_found[index_sha]==1){
+        node->end2 = node->end;
+        node->start2= node->start;
+
         #if(TEST)
             printf("            inside Solve while loop, range:%ld \n",(current-node->start));
         #endif
