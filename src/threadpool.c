@@ -27,6 +27,9 @@ void* work_function(void* pool) {
             pool_v->req_answer = NULL;                                          // Make it a null pointer.
             pthread_mutex_unlock(pool_v->req_answer_mutex);                     // Unlock the answer.
             *pool_v->is_busy = 0;                                               // Indicate that the pool is no longer busy.
+            #if (TEST)
+                printf("Pool is done = %d\n",*pool_v->is_busy);
+            #endif
             while (pool_v->work_queue->len != 0) {                              // Ensure the queue is empty, before getting next request.
                 pool_v->work_queue->pop(pool_v->work_queue);                    // Pop queue until empty.
             }
