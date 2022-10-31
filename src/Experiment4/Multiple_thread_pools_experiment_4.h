@@ -1,3 +1,5 @@
+#ifndef MULTIPLEPOOLS
+#define MULTIPLEPOOLS
 #include <pthread.h>
 #include "../priority-queue.h"
 #include "../threadpool.h"
@@ -26,3 +28,4 @@ pthread_cond_t queue_cond_2;
 
 void initialize_thread_pools();
 void* solveSHA();
+#endif

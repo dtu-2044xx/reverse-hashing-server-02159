@@ -1,3 +1,5 @@
+#include "../messages.h"
+#if (EXPERIMENT==4)
 #include "Multiple_thread_pools_experiment_4.h"
 
 void initialize_thread_pools() {
@@ -93,3 +95,4 @@ void* solveSHA() {
         }
     }
 }
+#endif
