@@ -2,6 +2,7 @@
 #include "event-handler.h"
 #include "parse-request.h"
 #include "solutions.h"
+#include <pthread.h>
 #if (EXPERIMENT==1)
     #include "Experiment1/Sha_multithreaded_small_packets.h"
 #endif
@@ -10,6 +11,9 @@
 #endif
 #if (EXPERIMENT==3)
     #include "Experiment3/Sha_multithreaded_small_packets_no_busy_experiment3.h"
+#endif
+#if (EXPERIMENT==4)
+    #include "Experiment4/Multiple_thread_pools_experiment_4.h"
 #endif
 
 int index_sha;
@@ -35,6 +39,9 @@ void *event_handle(void * ptr){
     #if (EXPERIMENT==3)
         //initialize threads for Sha_multithreaded_small_packets
         initialize_threads();        
+    #endif
+    #if (EXPERIMENT==4)
+        initialize_thread_pools();
     #endif
     while(1){
         // waiting for network messages

@@ -1,10 +1,44 @@
 #include <string.h>
 #include <openssl/sha.h>
+#include <pthread.h>
+#include <stdio.h>
+#include <stdlib.h>
 #include "priority-queue.h" 
 #include "bruteforce.h"
 #include "solutions.h"
 #include "tcp-connection.h"
 
+#if (EXPERIMENT==4)
+uint64_t* bruteforce(uint8_t recvHash[], uint64_t start, uint64_t end, uint64_t* req_answer, pthread_mutex_t* req_answer_mutex) {
+    uint64_t answer = start;                                                // Stores all possible answers.
+    uint8_t been_found = 0;                                                 // "Boolean" indicating if the answer has been found, even if it was another thread.
+    uint64_t* return_answer = NULL;                                         // Pointer to the actual answer (if not null by the end).
+
+    pthread_mutex_lock(req_answer_mutex);                                   // Lock the answer.
+    if (req_answer != NULL) been_found = 1;                                 // Check if null, if not then the answer has been found by another thread.
+    pthread_mutex_unlock(req_answer_mutex);                                 // Unlock the answer.
+
+    for (answer = start; answer<=end && !been_found; answer++) {            // Try out all possible answers.
+        unsigned char valueToHash[sizeof(answer)];                          // Char array of value to hash.
+        memcpy(valueToHash, &answer, sizeof(answer));                       // Copy the answer to try into said array.
+        uint8_t hash[SHA256_DIGEST_LENGTH];                                 // Stores the SHA256 hashing result.
+        SHA256(valueToHash, sizeof(valueToHash), hash);                     // Hash the possible answer.
+        int comparisonRes = memcmp(hash, recvHash, SHA256_DIGEST_LENGTH);   // Compare the hash result with the client's hash.
+        if (comparisonRes == 0) {                                           // Check if the hashes were equal.
+            been_found = 1;                                                 // Indicate the answer has been found.
+            pthread_mutex_lock(req_answer_mutex);                           // Lock the answer.
+            return_answer = malloc(sizeof(uint8_t));                        // Allocate space for the answer integer.
+            *return_answer = answer;                                        // Save the answer value.
+            pthread_mutex_unlock(req_answer_mutex);                         // Unlock the answer.
+            break;
+        };
+        pthread_mutex_lock(req_answer_mutex);                               // Lock the answer.
+        if (req_answer != NULL) been_found = 1;                             // Check if answer has been found.
+        pthread_mutex_unlock(req_answer_mutex);                             // Unlock the answer.
+    }
+    return return_answer;
+}
+#else
 int bruteforce(struct node* node) {
     int status=0;
     // Variables for storing the possible and actual answers.
@@ -34,3 +68,4 @@ int bruteforce(struct node* node) {
     }
     return status;
 }
+#endif
