@@ -9,33 +9,32 @@
 #include "../solutions.h"
 #include "../tcp-connection.h"
 
-
 pthread_mutex_t flags[MAXTHREADS]=PTHREAD_MUTEX_INITIALIZER; 
-
 struct lookupResult result;
 int index_sha;
 int sha_threads_awailable;
 //Ararys for multithreading
 int solution_found[MAXTHREADS*1000] ;
-int flags2[MAXTHREADS];
+int worker_busy[MAXTHREADS];
 struct node node_array[MAXTHREADS];
-
 pthread_mutex_t change_flags=PTHREAD_MUTEX_INITIALIZER; 
-
 //counter for # of threads ready for new job
 sem_t awailable_threads;
 
-int inet_addr(); 
+/* Solves a task by splitting it into smaller pieces.
+   Size and number of workers are set in messages.h
+*/
 void solveSHAMultithreadedSmallPackets(struct node* node){
+    //we use this array to signal to the main thread, if a worker found the solution.
     index_sha++;
     if (index_sha>=MAXTHREADS){
         index_sha=0;
     }
     solution_found[index_sha]=1;
+    //assign the index to the workers
     node->index_for_sha=index_sha;
     //Split task in smaller bits, find total range 
-    uint64_t range = node->end - node->start;
-
+    
     uint64_t current=node->start;
     while(solution_found[index_sha]==1){
         #if(TEST)
@@ -49,97 +48,82 @@ void solveSHAMultithreadedSmallPackets(struct node* node){
             #endif
             break;
         }
-        //locking if no threads are awailable
-        //Iterate through all threads
         #if (TEST)
             sem_getvalue(&awailable_threads,&sha_threads_awailable);
             printf("treads awailable: %d \n",sha_threads_awailable);
         #endif
+        //locking if no threads are awailable
         sem_wait(&awailable_threads);
         #if (TEST)
             sem_getvalue(&awailable_threads,&sha_threads_awailable);
             printf("after wait awailable %d: \n",sha_threads_awailable);
         #endif
         sem_post(&awailable_threads);
-       
+        //Iterate through all threads
         for (int i =0; i<MAXTHREADS;i++ ){
-            
-            //Get the flag
             #if(TEST)
-                printf("                worker %d flag value: %d \n",i,flags2[i]);
+                printf("                worker %d flag value: %d \n",i  worker_busy[i]);
             #endif
-            //If thread is ready
-            if (flags2[i]==0){
+            //Check if thread is ready
+            if  (worker_busy[i]==0){
                 
                 #if(TEST)
                     printf("            Worker %d given a task! \n",i);
                 #endif
-                //Set node in array to the next values to search
-                /*for (int j=0;j<SHA256_DIGEST_LENGTH;j++ ){
-                    node_array[i].hash[j]=node->hash[j];
-                }
-                */
-                node_array[i]=*node;
-                node_array[i].start=current;
-                node_array[i].end=current+SEARCH_INTERVAL;
-                node_array[i].index_for_sha=node->index_for_sha;
-                node_array[i].socket=node->socket;
-                current=current+SEARCH_INTERVAL;
-                    if (current>=node->end){
-                        node_array[i].end=(node->end)+1;
-                        pthread_mutex_lock(&change_flags);
-                        solution_found[index_sha]==0;
+                //Set node in array to the next interval to search
+                node_array[i]=*node; //make a copy 
+                node_array[i].start=current; //set interval for worker to search
+                node_array[i].end=current+SEARCH_INTERVAL; //set end of interval
+                current=current+SEARCH_INTERVAL; //increment search interval for next worker
+                    if (current>=node->end){ //check if we are done with entire search interval
+                        node_array[i].end=(node->end)+1; //decrease the last worker to match end of interval
+                        pthread_mutex_lock(&change_flags); 
+                        solution_found[index_sha]==0; //Stop while loop
                         pthread_mutex_unlock(&change_flags);
                         #if(TEST)
                             printf("            no more workers needed \n");
                         #endif
-                        flags2[i]=1;
+                        worker_busy[i]=1; //set worker as busy
                         sem_wait(&awailable_threads);
-        
-                        pthread_mutex_unlock(&flags[i]);
+                        pthread_mutex_unlock(&flags[i]); //wake worker
                         break;
                         
-                    }                    //Set flag to indicate thread can begin    
-                    flags2[i]=1;
+                    }                      
+                    worker_busy[i]=1; //set worker as busy
                     sem_wait(&awailable_threads);
         
-                    pthread_mutex_unlock(&flags[i]);
+                    pthread_mutex_unlock(&flags[i]); //wake worker
                         
                 }
             }
         }    
 }
 void *brutethread(void * param){
-    
     int *p = param;
-       
     int name=*p;
-   
-    while(1){
+   while(1){
        #if(WORKERTEST)
                 printf("                Worker %d waiting \n",name);
        #endif
-       pthread_mutex_lock(&flags[name]);
+       pthread_mutex_lock(&flags[name]); //wait for a task
        
-       struct node* pointer= &node_array[name];
+       struct node* pointer= &node_array[name]; //set pointer to node
        #if(WORKERTEST)
            printf("                 worker %d working in range %ld to %ld \n",name,pointer->start, pointer->end);
        #endif
-       if (bruteforce(pointer)){
+       if (bruteforce(pointer)){ //call bruteforce and check if solution was found
           pthread_mutex_lock(&change_flags);
-          solution_found[pointer->index_for_sha]=0;
+          solution_found[pointer->index_for_sha]=0; // set flag for solution found
           pthread_mutex_unlock(&change_flags);
           #if(WORKERTEST)
                 printf("                Worker %d found solution \n",name);
           #endif
-          //sleep(1);
-
        }
         #if(WORKERTEST)
                 printf("                Worker %d done \n",name);
         #endif
-        flags2[name]=0;
-        sem_post(&awailable_threads);
+        worker_busy[name]=0; //set worker as awaiable
+        sem_post(&awailable_threads); //increment awailable workers semiphore
         #if (TEST)
             sem_getvalue(&awailable_threads,&sha_threads_awailable);
             printf("working treads awailable: %d \n",sha_threads_awailable);
@@ -153,15 +137,9 @@ void initialize_threads() {
     index_sha=0;
     sem_init(&awailable_threads,0,0);
     for (int i =0; i<MAXTHREADS; i++){
-        //setting mutexes
-        //flags[i]=PTHREAD_MUTEX_INITIALIZER;
-        //setting flags, used to show if thread is awailable
-        flags2[i]=0;
+        worker_busy[i]=0; //set all workers as awaiable
         
     }
-    //make flag semiphore
-    
-    
     makeworkers();
     printf("workers initialized \n");
 }  
@@ -169,16 +147,21 @@ void makeworkers(){
      pthread_t thread;
     for ( int i = 0; i < MAXTHREADS; i++ ) {
         
-        int *arg = malloc(sizeof(i));
+        int *arg = malloc(sizeof(i)); 
         if ( arg == NULL ) {
             fprintf(stderr, "Couldn't allocate memory for thread arg.\n");
             exit(EXIT_FAILURE);
         }
 
         *arg = i;
-        pthread_create(&thread, NULL, brutethread,arg);
+        pthread_create(&thread, NULL, brutethread,arg); //create the thread
     }
 }
+/* Main solve function
+   Gets an element from the queue
+   Solve it
+   Get next element ect.
+*/
 void solveSHA(){
     #if(TEST)
         printf("            entering solveSHA \n");
@@ -202,23 +185,21 @@ void solveSHA(){
                 printf("range: %ld \n",range); 
             #endif
             result=lookup(node->hash);
-            if (result.exists){
+            if (result.exists){ //see if we know the solution
                 #if (TEST)
                     printf("found one in table! \n");
                 #endif
-                send_response(result.value,node->socket);
+                send_response(result.value,node->socket); //if we know solution, send response
             } else{
-                    solveSHAMultithreadedSmallPackets(node);        
-                
+                    solveSHAMultithreadedSmallPackets(node); //call solve with small packets       
             }
         }
 
         pthread_mutex_lock(&queue);
-        getFirstElement(&node);
+        getFirstElement(&node); //get new task
         //unlocking queue
     }
     pthread_mutex_unlock(&queue);
-    //free(node);
 }
 #endif
 

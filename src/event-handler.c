@@ -12,33 +12,22 @@
     #include "Experiment3/Sha_multithreaded_small_packets_no_busy_experiment3.h"
 #endif
 
-/* Event_handler is used for internal communication of the server
-   
-*/
-
 int index_sha;
-
 pthread_mutex_t queue= PTHREAD_MUTEX_INITIALIZER;
-
 int test_amount_package=0;
 pthread_mutex_t message_revieved_lock = PTHREAD_MUTEX_INITIALIZER;
 pthread_cond_t message_recieved_cond = PTHREAD_COND_INITIALIZER;
 int message_initialized =0;
-
 /*
     First layer of solving SHA
     Looks for previous solutions
     Sends to chosen SHA-solver
 */
-
 void *event_handle(void * ptr){
-
-    
     #if (EXPERIMENT==1)
         //initialize threads for Sha_multithreaded_small_packets
         initialize_threads();        
     #endif
-    
     #if (EXPERIMENT==2)
         //initialize threads for Sha_multithreaded_small_packets
         initialize_threads();        
@@ -48,23 +37,18 @@ void *event_handle(void * ptr){
         initialize_threads();        
     #endif
     while(1){
-    
+        // waiting for network messages
         pthread_mutex_lock(&message_revieved_lock);
         while(message_initialized==0){
             pthread_cond_wait(&message_recieved_cond,&message_revieved_lock);
         }
         pthread_mutex_unlock(&message_revieved_lock);
-        
-        
-        solveSHA();
-        #if(TEST)
-        #endif
+        solveSHA(); // Call experiment and solve
         #if(TEST)
             printf("unlocked \n");
             printf("returning to wait state \n");
         #endif
         message_initialized=0;
-        
     }
 }
 /* Package recieved from network
@@ -74,26 +58,20 @@ void *event_handle(void * ptr){
 int gotMessage(char message[PACKET_REQUEST_SIZE], int socket){
     //locking 
     pthread_mutex_lock(&message_revieved_lock);
-   
-    socket;
-    struct node *newNode = (struct node*) malloc(sizeof(struct node));
+    //Create a node
+    struct node *newNode = (struct node*) malloc(sizeof(struct node)); 
     *newNode = parse_request(message);
-    // make sure everything works if there are multiple things in the priority queue
     #if(TEST)
         printf("queueing \n");
     #endif
-    
-    //Locking queue to work on it
+        //Locking queue to work on it
     pthread_mutex_lock(&queue);
     insert(newNode, socket);
     //unlocking queue
     pthread_mutex_unlock(&queue);
-            
+
+    //set signal to wake event-handler        
     message_initialized=1;
-    //printf("Done queueing: %d \n",test_amount_package);
-       
     pthread_cond_signal(&message_recieved_cond);
-        
     pthread_mutex_unlock(&message_revieved_lock);
-    
 }
