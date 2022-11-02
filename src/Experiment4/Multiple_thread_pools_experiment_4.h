@@ -5,8 +5,8 @@
 #include "../threadpool.h"
 #include "../fifo-queue.h"
 
-#define THREAD_POOL_SIZE_BIG 10
-#define THREAD_POOL_SIZE_MED 4
+#define THREAD_POOL_SIZE_BIG 2
+#define THREAD_POOL_SIZE_MED 2
 
 pthread_mutex_t event_mutex;
 
