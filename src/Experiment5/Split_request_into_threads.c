@@ -7,6 +7,9 @@ pthread_cond_t answerCond = PTHREAD_COND_INITIALIZER;
 extern pthread_mutex_t queue;
 
 void* solveSHA() { // solveCoordinator
+    // Takes requests from priority queue and splits it into smaller intervals being solved in parallel.
+    // Cancels all these threads when answer is found.
+    // Terminates when there are no more requests in the priority queue. 
     uint64_t* answer = (uint64_t*) malloc(sizeof(uint64_t));
     uint8_t* answerNotFound = (uint8_t*) malloc(sizeof(uint8_t));
     struct solveNode* pointers[AMOUNT_OF_SOLVER_THREADS];
@@ -36,50 +39,39 @@ void* solveSHA() { // solveCoordinator
             if (pthread_create(&threads[i], NULL, solveSubRequest, (void*) solveNode) != 0)
                 printf("Creation of pthread failed.\n");
         }
-        #if(TEST)
-            for (int i = 0; i < AMOUNT_OF_SOLVER_THREADS; i++) {
-                printf("threads: %u: %lu\n", i, threads[i]);
-            }
-            printf("I should wait here.\n");
-        #endif
         pthread_mutex_lock(&answerMutex);
         while (*answerNotFound) {
-            pthread_cond_wait(&answerCond, &answerMutex); //!!!put this in while loop checking variable and set this variable when answer is found, have mutex for this variable
+            #if(TEST)
+                printf("I should wait here.\n");
+            #endif
+            pthread_cond_wait(&answerCond, &answerMutex);
         }
         pthread_mutex_unlock(&answerMutex);
         #if(TEST)
-            printf("Answer has been found.\n");
+            printf("Answer has been found. Now cancelling threads.\n");
         #endif
         for (int i = 0; i < AMOUNT_OF_SOLVER_THREADS; i++) {
-            #if(TEST)
-                printf("this thread: %lu\n", threads[i]);
-            #endif
             pthread_cancel(threads[i]);
-            #if(TEST)
-                printf("Cancelled thread. Now freeing solveNode\n");
-            #endif
-            free(pointers[i]); // maybe free in the end and just change hash and start end so it doesn't have to create new nodes every time
-            #if(TEST)
-                printf("done freeeing\n");
-            #endif
+            free(pointers[i]);
         }
         #if(TEST)
-            printf("Saving solution for potential later use.\n");
-        #endif//maybe save answer and use in both, maybe use the answer mutex?
-        pushSolution((*node).hash, *answer);
-        #if(TEST)
-            printf("Returning answer\n");
+            printf("Returning answer and pushing it to solutions for pontential later use.\n");
         #endif
         pthread_mutex_lock(&answerMutex);
         send_response(*answer, (*node).socket);
+        pushSolution((*node).hash, *answer);
         pthread_mutex_unlock(&answerMutex);
-        free(node); // the fields of the structure can still be accessed after this, so is this done correctly?
+        free(node);
+        #if(TEST)
+            printf("Getting new node from priority queue.\n");
+        #endif
         pthread_mutex_lock(&queue);
         getFirstElement(&node);
         pthread_mutex_unlock(&queue);
     }
     free(answer);
     free(answerNotFound);
+    printf("solveCoordinator/solveSHA terminating.\n");
 }
 void* solveSubRequest(void* argument) { // based upon the old bruteforce function
     // !!! maybe put this in bruteforce, and just change what happens when result if found and add the wait (1) (use #if for both)
