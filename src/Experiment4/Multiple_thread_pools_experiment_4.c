@@ -1,6 +1,7 @@
 #include "../messages.h"
 #if (EXPERIMENT==4)
 #include "Multiple_thread_pools_experiment_4.h"
+#include "../event-handler.h"
 
 void initialize_thread_pools() {
     pthread_mutex_init(&event_mutex,NULL);
@@ -49,8 +50,11 @@ void initialize_thread_pools() {
 }
 
 void* solveSHA() {
-    struct node *node = NULL;    
+    struct node *node = NULL; 
+    pthread_mutex_lock(&queue);   
     getFirstElement(&node);
+    pthread_mutex_unlock(&queue);
+    while (node != NULL) {
     if (node == NULL) printf("[event] Node is NULL.\n");
     #if (TEST)
         printf("Big pool status = %d\nMed pool statuts = %d\n", *test_pool.is_busy, *test_pool_2.is_busy);
@@ -93,6 +97,10 @@ void* solveSHA() {
             pthread_cond_wait(&busy_cond, &event_mutex);
             pthread_mutex_unlock(&event_mutex);
         }
+    }
+    pthread_mutex_lock(&queue);   
+    getFirstElement(&node);
+    pthread_mutex_unlock(&queue);
     }
 }
 #endif

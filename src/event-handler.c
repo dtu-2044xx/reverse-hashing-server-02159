@@ -50,7 +50,14 @@ void *event_handle(void * ptr){
             pthread_cond_wait(&message_recieved_cond,&message_revieved_lock);
         }
         pthread_mutex_unlock(&message_revieved_lock);
-        solveSHA(); // Call experiment and solve
+
+        // Call experiment and solve
+        #if (EXPERIMENT==4)
+        if (listIsEmpty!=2) solveSHA();
+        #else
+        solveSHA();
+        #endif
+
         #if(TEST)
             printf("unlocked \n");
             printf("returning to wait state \n");
