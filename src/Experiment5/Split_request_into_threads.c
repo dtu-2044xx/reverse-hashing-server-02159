@@ -13,7 +13,14 @@ void* solveSHA() { // solveCoordinator
     uint64_t* answer = (uint64_t*) malloc(sizeof(uint64_t));
     uint8_t* answerNotFound = (uint8_t*) malloc(sizeof(uint8_t));
     struct solveNode* pointers[AMOUNT_OF_SOLVER_THREADS];
-    struct node *node = NULL;
+    for (int i = 0; i < AMOUNT_OF_SOLVER_THREADS; i++) {
+        struct solveNode* solveNode = (struct solveNode*) malloc(sizeof(struct solveNode));
+        (*solveNode).answer = answer;
+        (*solveNode).answerNotFound = answerNotFound;
+        pointers[i] = solveNode;
+    }
+    
+    struct node* node = NULL;
     pthread_mutex_lock(&queue);
     getFirstElement(&node);
     pthread_mutex_unlock(&queue);
@@ -26,17 +33,15 @@ void* solveSHA() { // solveCoordinator
         uint64_t interval = ((*node).end - (*node).start) / AMOUNT_OF_SOLVER_THREADS;
 
         for (int i = 0; i < AMOUNT_OF_SOLVER_THREADS; i++) {// double check this is a valid distribution!!!
-            struct solveNode* solveNode = (struct solveNode*) malloc(sizeof(struct solveNode));
-            pointers[i] = solveNode;
-            memcpy(&(*solveNode).hash, &(*node).hash, sizeof((*node).hash));
-            (*solveNode).start = (*node).start + interval * i;
-            (*solveNode).end = i == AMOUNT_OF_SOLVER_THREADS - 1 ? (*node).end : (*node).start + interval * (i + 1) - 1;
-            (*solveNode).answer = answer;
-            (*solveNode).answerNotFound = answerNotFound;
+            
+            memcpy(&(*pointers[i]).hash, &(*node).hash, sizeof((*node).hash));
+            (*pointers[i]).start = (*node).start + interval * i;
+            (*pointers[i]).end = i == AMOUNT_OF_SOLVER_THREADS - 1 ? (*node).end : (*node).start + interval * (i + 1) - 1;
+            
             #if(TEST)
                 printf("%p, %p, Creating solver thread, start: %lu, end: %lu, interval: %lu\n", solveNode, &solveNode, (*solveNode).start, (*solveNode).end, (*solveNode).end - (*solveNode).start);
             #endif
-            if (pthread_create(&threads[i], NULL, solveSubRequest, (void*) solveNode) != 0)
+            if (pthread_create(&threads[i], NULL, solveSubRequest, (void*) pointers[i]) != 0)
                 printf("Creation of pthread failed.\n");
         }
         pthread_mutex_lock(&answerMutex);
@@ -52,7 +57,6 @@ void* solveSHA() { // solveCoordinator
         #endif
         for (int i = 0; i < AMOUNT_OF_SOLVER_THREADS; i++) {
             pthread_cancel(threads[i]);
-            free(pointers[i]);
         }
         #if(TEST)
             printf("Returning answer and pushing it to solutions for pontential later use.\n");
@@ -69,6 +73,7 @@ void* solveSHA() { // solveCoordinator
         getFirstElement(&node);
         pthread_mutex_unlock(&queue);
     }
+    for (int i = 0; i < AMOUNT_OF_SOLVER_THREADS; i++) free(pointers[i]);
     free(answer);
     free(answerNotFound);
     printf("solveCoordinator/solveSHA terminating.\n");
