@@ -2,13 +2,12 @@
 #define SPLIT_REQUEST_INTO_THREADS
 
 #include <pthread.h>
+#include <string.h>
 #include "../priority-queue.h"
 #include "../event-handler.h"
 #include "../solutions.h"
 #include "../tcp-connection.h"
 #include "../bruteforce.h"
-#include <string.h>
-#include "unistd.h"
 
 struct solveNode {
     uint8_t hash[SHA256_DIGEST_LENGTH];
@@ -19,5 +18,4 @@ struct solveNode {
 };
 
 void* solveSHA();
-// void* solveSubRequest(void* argument);
 #endif
