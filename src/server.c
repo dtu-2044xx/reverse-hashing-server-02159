@@ -1,6 +1,7 @@
 #include <pthread.h>
 #include "event-handler.h"
 #include "tcp-connection.h"
+#include "solve.h"
 #include <stdio.h>
 #include <stdlib.h>
 
@@ -16,9 +17,12 @@ int main(int argc, char* argv[]) {
     
     printf("starting... \n");
     pthread_create(&network_listener,NULL,listener,(void * ) &port);
-    pthread_create(&event_handler,NULL,event_handle,(void * ) &event_handler);
     printf("starting... \n");
-    
+
+    pthread_t solve_coordinator_thread;
+    printf("Starting solve_coordinator\n");
+    pthread_create(&solve_coordinator_thread, NULL, solve_coordinator, NULL);
+
     pthread_join(network_listener,NULL);
     printf("starting... \n");
     

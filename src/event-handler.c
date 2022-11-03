@@ -1,87 +1,28 @@
-#include <pthread.h>
-
 #include "event-handler.h"
-#include "bruteforce.h"
-#include "priority-queue.h"
-#include "parse-request.h"
-#include "tcp-connection.h"
-#include "messages.h"
-#include "solutions.h"
 
-int test_amount_package=0;
-pthread_mutex_t message_revieved_lock = PTHREAD_MUTEX_INITIALIZER;
-pthread_cond_t message_recieved_cond = PTHREAD_COND_INITIALIZER;
-int message_initialized =0;
+pthread_mutex_t priorityQueueMutex = PTHREAD_MUTEX_INITIALIZER;
+pthread_cond_t requestReceivedCond = PTHREAD_COND_INITIALIZER;
+short isSolveCoordinatorWaiting = 0;
 
 int return_to_network(uint64_t answer,int socket) {
     send_response(answer, socket);
 }
- 
-void* solveSHA(){
-    struct node *node = (struct node*) malloc(sizeof(struct node));    
-    getFirstElement(&node);
+/* spurious wake-ups
 
-    if (node == NULL) printf("Node is NULL.\n");
-    else {
-        //Split task in smaller bits
-        uint64_t range = node->end - node->start;
-
-
-
-        bruteforce( node);
-        
-    }
-}
-   
-void *event_handle(void * ptr){
-    while(1){
-    
-        pthread_mutex_lock(&message_revieved_lock);
-        while(message_initialized==0){
-            pthread_cond_wait(&message_recieved_cond,&message_revieved_lock);
-        }
-    
-        
-        network_package_recieved1();
-        message_initialized=0;
-        
-    }
-}
+can maybe unlock priorityQueue when a request is received, and then only unlock in the solveCoordinator if node is not NULL?
+Signal when a new request is sreceived*/
 
 int gotMessage(char message[PACKET_REQUEST_SIZE], int socket){
-    
-    pthread_mutex_lock(&message_revieved_lock);
-   
-    
-    socket;
     struct node *newNode = (struct node*) malloc(sizeof(struct node));
     *newNode = parse_request(message);
-    // make sure everything works if there are multiple things in the priority queue
     #if(TEST)
         printf("queueing \n");
     #endif
+    pthread_mutex_lock(&priorityQueueMutex);
     insert(newNode, socket);
-    
-    message_initialized=1;
-
-    pthread_cond_signal(&message_recieved_cond);
-        
-    pthread_mutex_unlock(&message_revieved_lock);
-    
-}
-
-int network_package_recieved1() {
-    // solvesha();
-    pthread_t findSha;
-    pthread_create(&findSha,NULL,solveSHA,NULL);
-   
-    #if(TEST)
-        printf("Done queueing: %d \n",test_amount_package);
-    #endif
-    pthread_mutex_unlock(&message_revieved_lock);
-    #if(TEST)
-        printf("unlocked \n");
-        printf("returning to wait state \n");
-    #endif
-    return 0;
+    pthread_mutex_unlock(&priorityQueueMutex);
+    while (isSolveCoordinatorWaiting) {
+        pthread_cond_signal(&requestReceivedCond);
+        sleep(0.1); // can probably optimize (problem to solve here is if signal is sent before solveCoordinator starts waiting)
+    }
 }
