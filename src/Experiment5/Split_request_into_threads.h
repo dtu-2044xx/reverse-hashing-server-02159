@@ -6,6 +6,7 @@
 #include "../event-handler.h"
 #include "../solutions.h"
 #include "../tcp-connection.h"
+#include "../bruteforce.h"
 #include <string.h>
 #include "unistd.h"
 
@@ -18,5 +19,5 @@ struct solveNode {
 };
 
 void* solveSHA();
-void* solveSubRequest(void* argument);
+// void* solveSubRequest(void* argument);
 #endif

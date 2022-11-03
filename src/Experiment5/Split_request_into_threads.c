@@ -1,5 +1,7 @@
+#include "../messages.h"
+#if (EXPERIMENT == 5)
 #include "Split_Request_Into_Threads.h"
-#define AMOUNT_OF_SOLVER_THREADS 25 // !!! remember to maybe change this
+#define AMOUNT_OF_SOLVER_THREADS 24 // !!! remember to maybe change this
 
 pthread_mutex_t answerMutex = PTHREAD_MUTEX_INITIALIZER;
 pthread_cond_t answerCond = PTHREAD_COND_INITIALIZER;
@@ -19,7 +21,7 @@ void* solveSHA() { // solveCoordinator
         (*solveNode).answerNotFound = answerNotFound;
         pointers[i] = solveNode;
     }
-    
+
     struct node* node = NULL;
     pthread_mutex_lock(&queue);
     getFirstElement(&node);
@@ -32,7 +34,7 @@ void* solveSHA() { // solveCoordinator
         #endif
         uint64_t interval = ((*node).end - (*node).start) / AMOUNT_OF_SOLVER_THREADS;
 
-        for (int i = 0; i < AMOUNT_OF_SOLVER_THREADS; i++) {// double check this is a valid distribution!!!
+        for (int i = 0; i < AMOUNT_OF_SOLVER_THREADS; i++) {
             
             memcpy(&(*pointers[i]).hash, &(*node).hash, sizeof((*node).hash));
             (*pointers[i]).start = (*node).start + interval * i;
@@ -41,7 +43,7 @@ void* solveSHA() { // solveCoordinator
             #if(TEST)
                 printf("%p, %p, Creating solver thread, start: %lu, end: %lu, interval: %lu\n", solveNode, &solveNode, (*solveNode).start, (*solveNode).end, (*solveNode).end - (*solveNode).start);
             #endif
-            if (pthread_create(&threads[i], NULL, solveSubRequest, (void*) pointers[i]) != 0)
+            if (pthread_create(&threads[i], NULL, bruteforce, (void*) pointers[i]) != 0)
                 printf("Creation of pthread failed.\n");
         }
         pthread_mutex_lock(&answerMutex);
@@ -76,41 +78,6 @@ void* solveSHA() { // solveCoordinator
     for (int i = 0; i < AMOUNT_OF_SOLVER_THREADS; i++) free(pointers[i]);
     free(answer);
     free(answerNotFound);
-    printf("solveCoordinator/solveSHA terminating.\n");
+    printf("solveSHA (solveCoordinator) terminating.\n");
 }
-void* solveSubRequest(void* argument) { // based upon the old bruteforce function
-    // !!! maybe put this in bruteforce, and just change what happens when result if found and add the wait (1) (use #if for both)
-    struct solveNode* node = argument;
-    for (uint64_t answer = node->start; answer<=node->end; answer++) {
-
-        // Convert the number in start to an unsigned char array for the SHA256 method.
-        unsigned char valueToHash[sizeof(answer)];
-        memcpy(valueToHash, &answer, sizeof(answer));
-
-        // Hash the value.
-        uint8_t hash[SHA256_DIGEST_LENGTH];
-        SHA256(valueToHash, sizeof(valueToHash), hash);
-
-        // Compare the resulting hash with the received one. Break loop iff they are equal.
-        int comparisonRes = memcmp(hash, node->hash, SHA256_DIGEST_LENGTH);
-        if (comparisonRes == 0) {
-            #if(TEST)
-                printf("I found the answer.\n");
-            #endif
-            pthread_mutex_lock(&answerMutex);
-            *(*node).answer = answer;
-            *(*node).answerNotFound = 0;
-            pthread_mutex_unlock(&answerMutex);
-            #if(TEST)
-                printf("Sending signal.\n");
-            #endif
-            pthread_cond_signal(&answerCond);
-        };
-    }
-    #if(TEST)
-        printf("Waiting to be cancelled.\n");
-    #endif
-    while (1) {
-        sleep(30);
-    }
-}
+#endif
