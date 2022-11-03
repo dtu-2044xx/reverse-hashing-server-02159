@@ -1,16 +1,14 @@
 #include "Split_Request_Into_Threads.h"
-// 2 is the correct answer, 3 is the computed answer
-
-#define AMOUNT_OF_SOLVER_THREADS 25
+#define AMOUNT_OF_SOLVER_THREADS 25 // !!! remember to maybe change this
 
 pthread_mutex_t answerMutex = PTHREAD_MUTEX_INITIALIZER;
 pthread_cond_t answerCond = PTHREAD_COND_INITIALIZER;
 
 extern pthread_mutex_t queue;
-extern short isSolveCoordinatorWaiting;
 
 void* solveSHA() { // solveCoordinator
     uint64_t* answer = (uint64_t*) malloc(sizeof(uint64_t));
+    uint8_t* answerNotFound = (uint8_t*) malloc(sizeof(uint8_t));
     struct solveNode* pointers[AMOUNT_OF_SOLVER_THREADS];
     struct node *node = NULL;
     pthread_mutex_lock(&queue);
@@ -18,6 +16,7 @@ void* solveSHA() { // solveCoordinator
     pthread_mutex_unlock(&queue);
     while (node != NULL) {
         pthread_t threads[AMOUNT_OF_SOLVER_THREADS];
+        *answerNotFound = 1;
         #if(TEST)
             printf("Request to solve: start: %lu, end: %lu\n", (*node).start, (*node).end);
         #endif
@@ -30,6 +29,7 @@ void* solveSHA() { // solveCoordinator
             (*solveNode).start = (*node).start + interval * i;
             (*solveNode).end = i == AMOUNT_OF_SOLVER_THREADS - 1 ? (*node).end : (*node).start + interval * (i + 1) - 1;
             (*solveNode).answer = answer;
+            (*solveNode).answerNotFound = answerNotFound;
             #if(TEST)
                 printf("%p, %p, Creating solver thread, start: %lu, end: %lu, interval: %lu\n", solveNode, &solveNode, (*solveNode).start, (*solveNode).end, (*solveNode).end - (*solveNode).start);
             #endif
@@ -42,7 +42,10 @@ void* solveSHA() { // solveCoordinator
             }
             printf("I should wait here.\n");
         #endif
-        pthread_cond_wait(&answerCond, &answerMutex); //!!!put this in while loop checking variable and set this variable when answer is found, have mutex for this variable
+        pthread_mutex_lock(&answerMutex);
+        while (*answerNotFound) {
+            pthread_cond_wait(&answerCond, &answerMutex); //!!!put this in while loop checking variable and set this variable when answer is found, have mutex for this variable
+        }
         pthread_mutex_unlock(&answerMutex);
         #if(TEST)
             printf("Answer has been found.\n");
@@ -75,6 +78,8 @@ void* solveSHA() { // solveCoordinator
         getFirstElement(&node);
         pthread_mutex_unlock(&queue);
     }
+    free(answer);
+    free(answerNotFound);
 }
 void* solveSubRequest(void* argument) { // based upon the old bruteforce function
     // !!! maybe put this in bruteforce, and just change what happens when result if found and add the wait (1) (use #if for both)
@@ -97,14 +102,12 @@ void* solveSubRequest(void* argument) { // based upon the old bruteforce functio
             #endif
             pthread_mutex_lock(&answerMutex);
             *(*node).answer = answer;
+            *(*node).answerNotFound = 0;
             pthread_mutex_unlock(&answerMutex);
-            while (1) { // can probably optimize (problem to solve here is if the result is found before solve_coordinator starts waiting for the signal)
-                #if(TEST)
-                    printf("Sending signal.\n");
-                #endif
-                pthread_cond_signal(&answerCond);
-                sleep(0.1); // !!!set variable instead and then wake up
-            }
+            #if(TEST)
+                printf("Sending signal.\n");
+            #endif
+            pthread_cond_signal(&answerCond);
         };
     }
     #if(TEST)

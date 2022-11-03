@@ -14,6 +14,7 @@ struct solveNode {
     uint64_t start;
     uint64_t end;
     uint64_t* answer;
+    uint8_t* answerNotFound;
 };
 
 void* solveSHA();
