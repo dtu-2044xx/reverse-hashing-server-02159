@@ -8,27 +8,15 @@ pthread_cond_t answerCond = PTHREAD_COND_INITIALIZER;
 
 extern pthread_mutex_t queue;
 extern short isSolveCoordinatorWaiting;
-void initializeSolveCoordinator() {
-    pthread_t solve_coordinator_thread;
-    printf("Starting solve_coordinator\n");
-    pthread_create(&solve_coordinator_thread, NULL, solve_coordinator, NULL);
-}
 
-void* solve_coordinator() {
+void* solveSHA() { // solveCoordinator
     uint64_t* answer = (uint64_t*) malloc(sizeof(uint64_t));
     struct solveNode* pointers[AMOUNT_OF_SOLVER_THREADS];
-    while (1) {
-        struct node *node = NULL;
-        pthread_mutex_lock(&queue);
-        getFirstElement(&node);
-        pthread_mutex_unlock(&queue);
-        if (node == NULL) {
-            #if(TEST)
-                printf("Nothing to solve.\n");
-            #endif
-            sleep(0.01); // optimize
-            continue;
-        }
+    struct node *node = NULL;
+    pthread_mutex_lock(&queue);
+    getFirstElement(&node);
+    pthread_mutex_unlock(&queue);
+    while (node != NULL) {
         pthread_t threads[AMOUNT_OF_SOLVER_THREADS];
         #if(TEST)
             printf("Request to solve: start: %lu, end: %lu\n", (*node).start, (*node).end);
@@ -54,7 +42,7 @@ void* solve_coordinator() {
             }
             printf("I should wait here.\n");
         #endif
-        pthread_cond_wait(&answerCond, &answerMutex); // take care of spurious wake-ups somehow?
+        pthread_cond_wait(&answerCond, &answerMutex); //!!!put this in while loop checking variable and set this variable when answer is found, have mutex for this variable
         pthread_mutex_unlock(&answerMutex);
         #if(TEST)
             printf("Answer has been found.\n");
@@ -67,7 +55,7 @@ void* solve_coordinator() {
             #if(TEST)
                 printf("Cancelled thread. Now freeing solveNode\n");
             #endif
-            free(pointers[i]);
+            free(pointers[i]); // maybe free in the end and just change hash and start end so it doesn't have to create new nodes every time
             #if(TEST)
                 printf("done freeeing\n");
             #endif
@@ -83,9 +71,13 @@ void* solve_coordinator() {
         send_response(*answer, (*node).socket);
         pthread_mutex_unlock(&answerMutex);
         free(node); // the fields of the structure can still be accessed after this, so is this done correctly?
+        pthread_mutex_lock(&queue);
+        getFirstElement(&node);
+        pthread_mutex_unlock(&queue);
     }
 }
 void* solveSubRequest(void* argument) { // based upon the old bruteforce function
+    // !!! maybe put this in bruteforce, and just change what happens when result if found and add the wait (1) (use #if for both)
     struct solveNode* node = argument;
     for (uint64_t answer = node->start; answer<=node->end; answer++) {
 
@@ -111,7 +103,7 @@ void* solveSubRequest(void* argument) { // based upon the old bruteforce functio
                     printf("Sending signal.\n");
                 #endif
                 pthread_cond_signal(&answerCond);
-                sleep(0.1);
+                sleep(0.1); // !!!set variable instead and then wake up
             }
         };
     }

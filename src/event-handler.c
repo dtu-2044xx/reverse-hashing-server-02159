@@ -46,10 +46,6 @@ void *event_handle(void * ptr){
     #if (EXPERIMENT==4)
         initialize_thread_pools();
     #endif
-    #if (EXPERIMENT == 5)
-        initializeSolveCoordinator();
-    #endif
-    #if (EXPERIMENT != 5)
     while(1){
         // waiting for network messages
         pthread_mutex_lock(&message_revieved_lock);
@@ -74,7 +70,6 @@ void *event_handle(void * ptr){
         #endif
         message_initialized=0;
     }
-    #endif
 }
 /* Package recieved from network
    Package will be put in queue

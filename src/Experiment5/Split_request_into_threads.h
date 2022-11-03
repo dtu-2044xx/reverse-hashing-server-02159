@@ -16,7 +16,6 @@ struct solveNode {
     uint64_t* answer;
 };
 
-void initializeSolveCoordinator();
-void* solve_coordinator();
+void* solveSHA();
 void* solveSubRequest(void* argument);
 #endif
