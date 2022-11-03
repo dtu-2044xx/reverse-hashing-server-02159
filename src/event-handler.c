@@ -60,9 +60,6 @@ void *event_handle(void * ptr){
         #else
         solveSHA();
         #endif
-        #if (EXPERIMENT == 5)
-            printf("while in event handle\n");
-        #endif
 
         #if(TEST)
             printf("unlocked \n");
