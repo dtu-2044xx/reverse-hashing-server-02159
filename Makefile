@@ -1,6 +1,6 @@
 LIBS =  -lpthread -lssl -lcrypto -lrt
 OUTPUT = server
-OBJS = obj/server.o obj/bruteforce.o obj/event-handler.o obj/tcp-connection.o obj/fifo-queue.o obj/threadpool.o obj/parse-request.o obj/priority-queue.o obj/solutions.o obj/Sha_multithreaded_small_packets.o obj/Sha_multithreaded_small_packets_no_busy.o obj/Sha_multithreaded_small_packets_no_busy_experiment3.o obj/Multiple_thread_pools_experiment_4.o
+OBJS = obj/server.o obj/bruteforce.o obj/event-handler.o obj/tcp-connection.o obj/fifo-queue.o obj/threadpool.o obj/parse-request.o obj/priority-queue.o obj/solutions.o obj/Sha_multithreaded_small_packets.o obj/Sha_multithreaded_small_packets_no_busy.o obj/Sha_multithreaded_small_packets_no_busy_experiment3.o obj/Multiple_thread_pools_experiment_4.o obj/Experiment_5_Split_request_into_threads.o
 
 $(OUTPUT): $(OBJS)
 	gcc $(OBJS) -o $@ $(LIBS) -O3
@@ -43,6 +43,9 @@ obj/Sha_multithreaded_small_packets_no_busy_experiment3.o: src/Experiment3/Sha_m
 
 obj/Multiple_thread_pools_experiment_4.o: src/Experiment4/Multiple_thread_pools_experiment_4.c src/Experiment4/Multiple_thread_pools_experiment_4.h
 	gcc -c src/Experiment4/Multiple_thread_pools_experiment_4.c -o $@
+
+obj/Experiment_5_Split_request_into_threads.o: src/Experiment5/Split_request_into_threads.c src/Experiment5/Split_request_into_threads.h
+	gcc -c src/Experiment5/Split_request_into_threads.c -o $@
 
 clean:
 	rm obj/* server

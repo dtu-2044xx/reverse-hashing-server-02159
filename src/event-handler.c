@@ -15,6 +15,9 @@
 #if (EXPERIMENT==4)
     #include "Experiment4/Multiple_thread_pools_experiment_4.h"
 #endif
+#if (EXPERIMENT == 5)
+    #include "Experiment5/Split_request_into_threads.h"
+#endif
 
 int index_sha;
 pthread_mutex_t queue= PTHREAD_MUTEX_INITIALIZER;
@@ -43,6 +46,10 @@ void *event_handle(void * ptr){
     #if (EXPERIMENT==4)
         initialize_thread_pools();
     #endif
+    #if (EXPERIMENT == 5)
+        initializeSolveCoordinator();
+    #endif
+    #if (EXPERIMENT != 5)
     while(1){
         // waiting for network messages
         pthread_mutex_lock(&message_revieved_lock);
@@ -57,6 +64,9 @@ void *event_handle(void * ptr){
         #else
         solveSHA();
         #endif
+        #if (EXPERIMENT == 5)
+            printf("while in event handle\n");
+        #endif
 
         #if(TEST)
             printf("unlocked \n");
@@ -64,6 +74,7 @@ void *event_handle(void * ptr){
         #endif
         message_initialized=0;
     }
+    #endif
 }
 /* Package recieved from network
    Package will be put in queue
