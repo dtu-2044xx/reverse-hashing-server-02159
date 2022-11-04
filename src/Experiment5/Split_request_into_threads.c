@@ -1,6 +1,6 @@
 #include "../messages.h"
 #if (EXPERIMENT == 5)
-#include "Split_Request_Into_Threads.h"
+#include "Split_request_into_threads.h"
 #define AMOUNT_OF_SOLVER_THREADS 24
 
 pthread_mutex_t answerMutex = PTHREAD_MUTEX_INITIALIZER;
