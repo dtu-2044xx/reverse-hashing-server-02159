@@ -18,6 +18,7 @@ fifo_q test_queue;
 pthread_mutex_t work_queue_mutex;
 pthread_mutex_t req_answer_mutex;
 pthread_cond_t queue_cond;
+sem_t sync_threads_semaphore_big;
 
 // Medium thread pool:
 thread_pool_t test_pool_2;
@@ -25,6 +26,7 @@ fifo_q test_queue_2;
 pthread_mutex_t work_queue_mutex_2;
 pthread_mutex_t req_answer_mutex_2;
 pthread_cond_t queue_cond_2;
+sem_t sync_threads_semaphore_med;
 
 void initialize_thread_pools();
 void* solveSHA();

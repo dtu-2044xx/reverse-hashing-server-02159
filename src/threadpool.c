@@ -22,6 +22,12 @@ void* work_function(void* pool) {
             pool_v->req_answer = bruteforce_return;                             // Save the answer, other threads can also read this.
             pthread_mutex_unlock(pool_v->req_answer_mutex);                     // Unlock the answer, so other threads can stop.
             send_response(*pool_v->req_answer,req_part.socket);                 // Send the answer back to the client.
+            for (int i=0; i<pool_v->thread_amount-1; i++) {
+                sem_wait(pool_v->sync_threads_semaphore);                       // Waits for all other threads to be in a waiting state.
+            }
+            #if (TEST)
+                printf("Done syncing\n");
+            #endif
             pthread_mutex_lock(pool_v->req_answer_mutex);                       // Lock the answer again.
             free(pool_v->req_answer);                                           // Free the answer variable.
             pool_v->req_answer = NULL;                                          // Make it a null pointer.
@@ -35,6 +41,10 @@ void* work_function(void* pool) {
             }
             pthread_mutex_unlock(pool_v->work_queue_mutex);                     // Unlock the queue.
             pthread_cond_signal(pool_v->busy_cond);                             // Signal event-handler that the pool is no longer busy.
+        } else {sem_post(pool_v->sync_threads_semaphore);                       // Indicate thread is going to wait.
+        #if (TEST)
+            printf("Posted to sync\n");
+        #endif
         }
     }
 }

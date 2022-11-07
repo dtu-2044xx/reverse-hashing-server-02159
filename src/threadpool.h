@@ -1,6 +1,7 @@
 #ifndef THREADPOOL
 #define THREADPOOL
 #include <pthread.h>
+#include <semaphore.h>
 #include "fifo-queue.h"
 
 typedef struct thread_pool {
@@ -13,6 +14,7 @@ typedef struct thread_pool {
     pthread_mutex_t* req_answer_mutex;              // Mutex for accessing the request answer.
     pthread_cond_t* busy_cond;                      // Condition variable for being busy.
     pthread_cond_t* queue_cond;                     // Condition variable for queue being empty or not.
+    sem_t* sync_threads_semaphore;                  // Semaphore for syncing the threads, after an answer has been found.
     void (*create_threads)(struct thread_pool*);    // Method for creating the threads.
 } thread_pool_t;
 
