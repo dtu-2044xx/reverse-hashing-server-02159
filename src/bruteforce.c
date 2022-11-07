@@ -9,7 +9,7 @@
 #include "tcp-connection.h"
 #include "unistd.h"
 
-#if (EXPERIMENT==4)
+#if (EXPERIMENT == 4 || EXPERIMENT == 6)
 uint64_t* bruteforce(uint8_t recvHash[], uint64_t start, uint64_t end, uint64_t* req_answer, pthread_mutex_t* req_answer_mutex) {
     uint64_t answer = start;                                                // Stores all possible answers.
     uint8_t been_found = 0;                                                 // "Boolean" indicating if the answer has been found, even if it was another thread.

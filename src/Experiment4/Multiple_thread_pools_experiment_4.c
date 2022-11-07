@@ -1,5 +1,5 @@
 #include "../messages.h"
-#if (EXPERIMENT==4)
+#if (EXPERIMENT==4 || EXPERIMENT == 6)
 #include "Multiple_thread_pools_experiment_4.h"
 #include "../event-handler.h"
 
@@ -19,7 +19,9 @@ void initialize_thread_pools() {
     pthread_mutex_init(&work_queue_mutex,NULL);
     pthread_mutex_init(&req_answer_mutex,NULL);
     pthread_cond_init(&queue_cond,NULL);
+    #if (EXPERIMENT == 6)
     sem_init(&sync_threads_semaphore_big,0,0);
+    #endif
     test_pool.thread_amount = THREAD_POOL_SIZE_BIG;
     test_pool.is_busy = malloc(sizeof(uint8_t));
     *test_pool.is_busy = 0;
@@ -27,7 +29,9 @@ void initialize_thread_pools() {
     test_pool.work_queue_mutex = &work_queue_mutex;
     test_pool.req_answer_mutex = &req_answer_mutex;
     test_pool.queue_cond = &queue_cond;
+    #if (EXPERIMENT == 6)
     test_pool.sync_threads_semaphore = &sync_threads_semaphore_big;
+    #endif
     test_pool.create_threads = create_threads;
     test_pool.create_threads(&test_pool);
 
@@ -40,7 +44,9 @@ void initialize_thread_pools() {
     pthread_mutex_init(&work_queue_mutex_2,NULL);
     pthread_mutex_init(&req_answer_mutex_2,NULL);
     pthread_cond_init(&queue_cond_2,NULL);
+    #if (EXPERIMENT == 6)
     sem_init(&sync_threads_semaphore_med,0,0);
+    #endif
     test_pool_2.thread_amount = THREAD_POOL_SIZE_MED;
     test_pool_2.is_busy = malloc(sizeof(uint8_t));
     *test_pool_2.is_busy = 0;
@@ -48,7 +54,9 @@ void initialize_thread_pools() {
     test_pool_2.work_queue_mutex = &work_queue_mutex_2;
     test_pool_2.req_answer_mutex = &req_answer_mutex_2;
     test_pool_2.queue_cond = &queue_cond_2;
+    #if (EXPERIMENT == 6)
     test_pool_2.sync_threads_semaphore = &sync_threads_semaphore_med;
+    #endif
     test_pool_2.create_threads = create_threads;
     test_pool_2.create_threads(&test_pool_2);
 }

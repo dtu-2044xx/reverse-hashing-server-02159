@@ -12,7 +12,7 @@
 #if (EXPERIMENT==3)
     #include "Experiment3/Sha_multithreaded_small_packets_no_busy_experiment3.h"
 #endif
-#if (EXPERIMENT==4)
+#if (EXPERIMENT == 4 || EXPERIMENT == 6)
     #include "Experiment4/Multiple_thread_pools_experiment_4.h"
 #endif
 #if (EXPERIMENT == 5)
@@ -43,7 +43,7 @@ void *event_handle(void * ptr){
         //initialize threads for Sha_multithreaded_small_packets
         initialize_threads();        
     #endif
-    #if (EXPERIMENT==4)
+    #if (EXPERIMENT == 4 || EXPERIMENT == 6)
         initialize_thread_pools();
     #endif
     while(1){
@@ -55,7 +55,7 @@ void *event_handle(void * ptr){
         pthread_mutex_unlock(&message_revieved_lock);
 
         // Call experiment and solve
-        #if (EXPERIMENT==4)
+        #if (EXPERIMENT == 4 || EXPERIMENT == 6)
         if (listIsEmpty!=2) solveSHA();
         #else
         solveSHA();
