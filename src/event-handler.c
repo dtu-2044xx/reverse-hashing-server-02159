@@ -15,6 +15,9 @@
 #if (EXPERIMENT==4)
     #include "Experiment4/Multiple_thread_pools_experiment_4.h"
 #endif
+#if (EXPERIMENT == 5)
+    #include "Experiment5/Split_request_into_threads.h"
+#endif
 
 int index_sha;
 pthread_mutex_t queue= PTHREAD_MUTEX_INITIALIZER;
