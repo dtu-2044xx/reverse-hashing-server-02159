@@ -73,7 +73,7 @@ void* solveSHA() {
             printf("Big pool status = %d\nMed pool statuts = %d\n", *test_pool.is_busy, *test_pool_2.is_busy);
         #endif
         while (node != NULL) {
-            if (!*test_pool.is_busy && node->urgency > 15000000) {
+            if (!*test_pool.is_busy) {
                 pthread_mutex_lock(test_pool.work_queue_mutex);
                 uint64_t interval = (node->end-node->start)/THREAD_POOL_SIZE_BIG;
                 for (int i=0; i<THREAD_POOL_SIZE_BIG; i++) {
