@@ -3,6 +3,9 @@
 #include "parse-request.h"
 #include "solutions.h"
 #include <pthread.h>
+#if (EXPERIMENT==0)
+    #include "Milestone/Sha_milestone.h"
+#endif
 #if (EXPERIMENT==1)
     #include "Experiment1/Sha_multithreaded_small_packets.h"
 #endif
