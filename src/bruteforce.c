@@ -51,7 +51,11 @@ uint64_t* bruteforce(uint8_t recvHash[], uint64_t start, uint64_t end, uint64_t*
     int status=0;
 #endif
     // Loop through all numbers between start and end.
+    #if (EXPERIMENT == 5)
+    for (uint64_t answer = node->start; answer<node->end && *(*node).answerNotFound; answer++) {
+    #else
     for (uint64_t answer = node->start; answer<node->end; answer++) {
+    #endif
         // Convert the number in start to an unsigned char array for the SHA256 method.
         unsigned char valueToHash[sizeof(answer)];
         memcpy(valueToHash, &answer, sizeof(answer));
@@ -64,9 +68,9 @@ uint64_t* bruteforce(uint8_t recvHash[], uint64_t start, uint64_t end, uint64_t*
         int comparisonRes = memcmp(hash, node->hash, SHA256_DIGEST_LENGTH);
         if (comparisonRes == 0) {
         #if (EXPERIMENT == 5)
-            // #if(TEST)
-            //     printf("I found the answer.\n");
-            // #endif
+            #if(TEST)
+                printf("I found the answer.\n");
+            #endif
             pthread_mutex_lock(&answerMutex);
             *(*node).answer = answer;
             *(*node).answerNotFound = 0;

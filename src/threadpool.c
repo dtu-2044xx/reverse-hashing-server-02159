@@ -4,6 +4,7 @@
 #include "threadpool.h"
 #include "bruteforce.h"
 #include "tcp-connection.h"
+#include "solutions.h"
 
 void* work_function(void* pool) {
     struct node req_part;
@@ -23,6 +24,7 @@ void* work_function(void* pool) {
             pthread_mutex_lock(pool_v->req_answer_mutex);                       // Lock the pool shared answer variable.
             pool_v->req_answer = bruteforce_return;                             // Save the answer, other threads can also read this.
             pthread_mutex_unlock(pool_v->req_answer_mutex);                     // Unlock the answer, so other threads can stop.
+            pushSolution(req_part.hash, *pool_v->req_answer);
             send_response(*pool_v->req_answer,req_part.socket);                 // Send the answer back to the client.
             #if (EXPERIMENT == 6)
             for (int i=0; i<pool_v->thread_amount-1; i++) {
