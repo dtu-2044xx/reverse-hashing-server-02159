@@ -3,5 +3,5 @@
 
 #include <stdint.h>
 
-void* solveSHA();
+void solveSHA();
 #endif
