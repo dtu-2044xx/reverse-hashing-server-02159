@@ -1,5 +1,5 @@
-#ifndef SHAMULTITHREADEDPACKETS
-#define SHAMULTITHREADEDPACKETS
+#ifndef SHAMILESTONE
+#define SHAMILESTONE
 
 #include <stdint.h>
 
