@@ -22,8 +22,7 @@ struct node node_array[MAXTHREADS];
 
 pthread_mutex_t change_flags=PTHREAD_MUTEX_INITIALIZER; 
 
-
-int inet_addr(); 
+ 
 void solveSHAMultithreadedSmallPackets(struct node* node){
     index_sha++;
     if (index_sha>=MAXTHREADS){

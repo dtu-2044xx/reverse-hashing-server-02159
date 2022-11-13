@@ -10,17 +10,24 @@
 #include "../tcp-connection.h"
 
 
-pthread_mutex_t flags[MAXTHREADS]=PTHREAD_MUTEX_INITIALIZER; 
 struct lookupResult result;
+
+//Arrays for multithreading. We dont stop individual threads, so we need to make a new flag when we start a new solve
+int solution_found[MAXTHREADS] ;
+//Keep track of the position in the solution found array.
 int index_sha;
-//Ararys for multithreading
-int solution_found[MAXTHREADS*1000] ;
-int flags2[MAXTHREADS];
+//Array of flags. used to show if a thread is awailable for work
+int thread_ready[MAXTHREADS];
+//Nodes used by worker threads
 struct node node_array[MAXTHREADS];
-
-int inet_addr(); 
-
+//Semiphores to lock flags when changing flag
 sem_t change_flags;
+//flags, used to set threads in wait condition.
+sem_t flags[MAXTHREADS]; 
+
+
+
+//int inet_addr(); 
 void solveSHAMultithreadedSmallPackets(struct node* node){
     index_sha++;
     if (index_sha>=MAXTHREADS){
@@ -48,10 +55,10 @@ void solveSHAMultithreadedSmallPackets(struct node* node){
         for (int i =0; i<MAXTHREADS;i++ ){
             //Get the flag
             #if(TEST)
-                printf("                worker %d flag value: %d \n",i,flags2[i]);
+                printf("                worker %d flag value: %d \n",i,thread_ready[i]);
             #endif
             //If thread is ready
-            if (flags2[i]==0){
+            if (thread_ready[i]==0){
                 #if(TEST)
                     printf("            Worker %d given a task! \n",i);
                 #endif
@@ -77,10 +84,10 @@ void solveSHAMultithreadedSmallPackets(struct node* node){
                             #endif
                             
                         }                    //Set flag to indicate thread can begin    
-                        flags2[i]=1;
+                        thread_ready[i]=1;
                         //sem_post(&flags[i]);
-                        pthread_mutex_unlock(&flags[i]);
-                        
+                        sem_post(&flags[i]);
+          
                     }
                 }
             }    
@@ -95,8 +102,8 @@ void *brutethread(void * param){
        #if(WORKERTEST)
                 printf("                Worker %d waiting \n",name);
        #endif
-
-       pthread_mutex_lock(&flags[name]);
+       sem_wait(&flags[name]);
+          
        
        struct node* pointer= &node_array[name];
        #if(WORKERTEST)
@@ -116,7 +123,7 @@ void *brutethread(void * param){
                 printf("                Worker %d done \n",name);
        #endif
 
-       flags2[name]=0;
+       thread_ready[name]=0;
         
     }
 }
@@ -124,10 +131,10 @@ void initialize_threads() {
     printf("initializing workers \n");
     index_sha=0;
     for (int i =0; i<MAXTHREADS; i++){
-        //setting mutexes
-        //flags[i]=PTHREAD_MUTEX_INITIALIZER;
+        //setting flags for workers. Used to wake threads
+        sem_init(&flags[i],0,0);
         //setting flags, used to show if thread is awailable
-        flags2[i]=0;
+        thread_ready[i]=0;
     }
     //make flag semiphore
     sem_init(&change_flags,0,0);
