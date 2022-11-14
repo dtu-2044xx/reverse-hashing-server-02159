@@ -14,15 +14,15 @@ uint64_t* bruteforce(uint8_t recvHash[], uint64_t start, uint64_t end, uint64_t*
     uint64_t answer = start;                                                // Stores all possible answers.
     uint8_t been_found = 0;                                                 // "Boolean" indicating if the answer has been found, even if it was another thread.
     uint64_t* return_answer = NULL;                                         // Pointer to the actual answer (if not null by the end).
+    uint8_t hash[SHA256_DIGEST_LENGTH];                                     // Stores the SHA256 hashing result.
+    unsigned char valueToHash[8];                                           // Char array of value to hash.
 
     pthread_mutex_lock(req_answer_mutex);                                   // Lock the answer.
-    if (req_answer != NULL) been_found = 1;                                 // Check if null, if not then the answer has been found by another thread.
+    if (req_answer != NULL) return return_answer;                           // Check if null, if not then the answer has been found by another thread.
     pthread_mutex_unlock(req_answer_mutex);                                 // Unlock the answer.
 
     for (answer = start; answer<=end && !been_found; answer++) {            // Try out all possible answers.
-        unsigned char valueToHash[sizeof(answer)];                          // Char array of value to hash.
         memcpy(valueToHash, &answer, sizeof(answer));                       // Copy the answer to try into said array.
-        uint8_t hash[SHA256_DIGEST_LENGTH];                                 // Stores the SHA256 hashing result.
         SHA256(valueToHash, sizeof(valueToHash), hash);                     // Hash the possible answer.
         int comparisonRes = memcmp(hash, recvHash, SHA256_DIGEST_LENGTH);   // Compare the hash result with the client's hash.
         if (comparisonRes == 0) {                                           // Check if the hashes were equal.
