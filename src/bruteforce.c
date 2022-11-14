@@ -54,19 +54,22 @@ uint64_t* bruteforce(uint8_t recvHash[], uint64_t start, uint64_t end, uint64_t*
     #if (EXPERIMENT == 5)
     for (uint64_t answer = node->start; answer<node->end && *(*node).answerNotFound; answer++) {
     #else
-    for (uint64_t answer = node->start; answer<node->end; answer++) {
+
+    uint8_t hash[SHA256_DIGEST_LENGTH];
+    unsigned char valueToHash[8];
+    uint64_t start = node->start;
+    uint64_t end = node->end;
+
+    for (uint64_t answer = start; answer < end; ++answer) {
     #endif
-        // Convert the number in start to an unsigned char array for the SHA256 method.
-        unsigned char valueToHash[sizeof(answer)];
-        memcpy(valueToHash, &answer, sizeof(answer));
+        // Copy the integer value to a char array.
+        memcpy(valueToHash, &answer, 8);
 
         // Hash the value.
-        uint8_t hash[SHA256_DIGEST_LENGTH];
-        SHA256(valueToHash, sizeof(valueToHash), hash);
+        SHA256(valueToHash, 8, hash);
 
         // Compare the resulting hash with the received one. Break loop iff they are equal.
-        int comparisonRes = memcmp(hash, node->hash, SHA256_DIGEST_LENGTH);
-        if (comparisonRes == 0) {
+        if ((memcmp(hash, node->hash, SHA256_DIGEST_LENGTH)) == 0) {
         #if (EXPERIMENT == 5)
             #if(TEST)
                 printf("I found the answer.\n");
@@ -81,10 +84,9 @@ uint64_t* bruteforce(uint8_t recvHash[], uint64_t start, uint64_t end, uint64_t*
             pthread_cond_signal(&answerCond);
             break;
         #else
-            pushSolution((*node).hash, answer);
-            int socket=(*node).socket;
+            pushSolution(node->hash, answer);
             //free(node); // the fields of the structure can still be accessed after this, so is this done correctly?
-            send_response(answer, socket);;
+            send_response(answer, node->socket);
             status=1;
             break;
         #endif
