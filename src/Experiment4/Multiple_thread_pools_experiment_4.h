@@ -5,10 +5,12 @@
 #include "../threadpool.h"
 #include "../fifo-queue.h"
 
-#define BIG_THREAD_POOL_SIZE 16
-#define MED_THREAD_POOL_SIZE 8
+#define BIG_THREAD_POOL_SIZE 24
+#define MED_THREAD_POOL_SIZE 16
+#define SML_THREAD_POOL_SIZE 8
 #define BIG_POOL_SPLIT (BIG_THREAD_POOL_SIZE*10)
 #define MED_POOL_SPLIT (MED_THREAD_POOL_SIZE*10)
+#define SML_POOL_SPLIT (SML_THREAD_POOL_SIZE*10)
 
 pthread_mutex_t event_mutex;
 
@@ -29,6 +31,14 @@ pthread_mutex_t med_work_queue_mutex;
 pthread_mutex_t med_req_answer_mutex;
 pthread_cond_t med_queue_cond;
 sem_t med_sync_threads_semaphore;
+
+// Small thread pool:
+thread_pool_t sml_pool;
+fifo_q sml_queue;
+pthread_mutex_t sml_work_queue_mutex;
+pthread_mutex_t sml_req_answer_mutex;
+pthread_cond_t sml_queue_cond;
+sem_t sml_sync_threads_semaphore;
 
 void initialize_thread_pools();
 void* solveSHA();
