@@ -24,6 +24,7 @@ pthread_mutex_t big_req_answer_mutex;
 pthread_cond_t big_queue_cond;
 sem_t big_sync_threads_semaphore;
 
+#if (POOLS > 1)
 // Medium thread pool:
 thread_pool_t med_pool;
 fifo_q med_queue;
@@ -31,7 +32,8 @@ pthread_mutex_t med_work_queue_mutex;
 pthread_mutex_t med_req_answer_mutex;
 pthread_cond_t med_queue_cond;
 sem_t med_sync_threads_semaphore;
-
+#endif
+#if (POOLS > 2)
 // Small thread pool:
 thread_pool_t sml_pool;
 fifo_q sml_queue;
@@ -39,6 +41,7 @@ pthread_mutex_t sml_work_queue_mutex;
 pthread_mutex_t sml_req_answer_mutex;
 pthread_cond_t sml_queue_cond;
 sem_t sml_sync_threads_semaphore;
+#endif
 
 void initialize_thread_pools();
 void* solveSHA();

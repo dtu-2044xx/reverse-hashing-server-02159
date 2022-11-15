@@ -16,6 +16,7 @@
 #define TEST                          0
 #define WORKERTEST                    0
 #define EXPERIMENT                    6
+#define POOLS                         3
 
 #define SEARCH_INTERVAL               25000    
 #define MAXTHREADS                    16       
