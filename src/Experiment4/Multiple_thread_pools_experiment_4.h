@@ -5,9 +5,9 @@
 #include "../threadpool.h"
 #include "../fifo-queue.h"
 
-#define BIG_THREAD_POOL_SIZE 24
-#define MED_THREAD_POOL_SIZE 16
-#define SML_THREAD_POOL_SIZE 8
+#define BIG_THREAD_POOL_SIZE 32
+#define MED_THREAD_POOL_SIZE 24
+#define SML_THREAD_POOL_SIZE 16
 #define BIG_POOL_SPLIT (BIG_THREAD_POOL_SIZE*10)
 #define MED_POOL_SPLIT (MED_THREAD_POOL_SIZE*10)
 #define SML_POOL_SPLIT (SML_THREAD_POOL_SIZE*10)
