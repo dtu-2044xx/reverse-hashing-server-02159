@@ -48,22 +48,16 @@ extern pthread_cond_t waitCond;
 extern pthread_cond_t scWaitCond;
 #endif
 void* bruteforce(void* argument) {
-    printf("[bf,%lu] Starting bruteforce.\n", pthread_self());
     struct solveNode* node = argument;
     
     #if (EXPERIMENT == 7)
     while (1) {
-        printf("[bf,%lu] Trying to lock to check if should wait.\n", pthread_self());
         pthread_mutex_lock(&answerMutex);
         // If the thread should not terminate and
         // the answer has been found or thread has already checked its interval
-        while ((!*(*node).answerNotFound || *(*node).checkedInterval) && !*(*node).shouldTerminate) {
-            printf("[bf,%lu] Waiting for next request.\n", pthread_self());
+        while ((!*(*node).answerNotFound || *(*node).checkedInterval) && !*(*node).shouldTerminate)
             pthread_cond_wait(&waitCond, &answerMutex); // Wait until there is a new request to solve.
-            printf("[bf,%lu] I've woken up.\n", pthread_self());
-        }
         pthread_mutex_unlock(&answerMutex);
-        printf("[bf,%lu] Looking in my interval.\n", pthread_self());
         *(*node).shouldStartOver = 0;
     #endif
         uint8_t hash[SHA256_DIGEST_LENGTH];
@@ -85,7 +79,6 @@ void* bruteforce(void* argument) {
 
             // Compare the resulting hash with the received one. Break loop iff they are equal.
             if ((memcmp(hash, node->hash, SHA256_DIGEST_LENGTH)) == 0) {
-                printf("[bf,%lu] I found the answer.\n", pthread_self());
                 pthread_mutex_lock(&answerMutex);
                 *(*node).answer = answer;
                 *(*node).answerNotFound = 0;
@@ -99,9 +92,7 @@ void* bruteforce(void* argument) {
             break;
         if (*(*node).answerNotFound && !*(*node).shouldStartOver)
             *(*node).checkedInterval = 1;
-        printf("[bf,%lu] Done with my interval.\n", pthread_self());
     }
-    printf("[bf,%lu] Terminating.\n", pthread_self());
     #elif (EXPERIMENT == 5)
     while (1) sleep(30);
         #endif
