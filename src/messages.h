@@ -15,6 +15,7 @@
 
 #define TEST                          0
 #define WORKERTEST                    0
+#define POOLTEST                      0
 #define EXPERIMENT                    6
 #define POOLS                         3
 

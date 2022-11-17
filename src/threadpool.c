@@ -30,8 +30,8 @@ void* work_function(void* pool) {
             for (int i=0; i<pool_v->thread_amount-1; i++) {
                 sem_wait(pool_v->sync_threads_semaphore);                       // Waits for all other threads to be in a waiting state.
             }
-            #if (TEST)
-                printf("Done syncing\n");
+            #if (POOLTEST)
+                printf("[THREAD %ld] Done syncing\n", pthread_self());
             #endif
             #endif
             pthread_mutex_lock(pool_v->req_answer_mutex);                       // Lock the answer again.
@@ -39,8 +39,8 @@ void* work_function(void* pool) {
             pool_v->req_answer = NULL;                                          // Make it a null pointer.
             pthread_mutex_unlock(pool_v->req_answer_mutex);                     // Unlock the answer.
             *pool_v->is_busy = 0;                                               // Indicate that the pool is no longer busy.
-            #if (TEST)
-                printf("Pool is done = %d\n",*pool_v->is_busy);
+            #if (POOLTEST)
+                printf("[THREAD %ld] Pool is done = %d\n", pthread_self(), *pool_v->is_busy);
             #endif
             while (pool_v->work_queue->len != 0) {                              // Ensure the queue is empty, before getting next request.
                 pool_v->work_queue->pop(pool_v->work_queue);                    // Pop queue until empty.
@@ -49,8 +49,8 @@ void* work_function(void* pool) {
             pthread_cond_signal(pool_v->busy_cond);                             // Signal event-handler that the pool is no longer busy.
         #if (EXPERIMENT == 6)
         } else {sem_post(pool_v->sync_threads_semaphore);                       // Indicate thread is going to wait.
-        #if (TEST)
-            printf("Posted to sync\n");
+        #if (POOLTEST)
+            printf("[THREAD %ld]Posted to sync\n", pthread_self());
         #endif
         #endif
         }
