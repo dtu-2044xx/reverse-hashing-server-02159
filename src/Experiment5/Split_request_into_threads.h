@@ -15,6 +15,11 @@ struct solveNode {
     uint64_t end;
     uint64_t* answer;
     uint8_t* answerNotFound;
+    #if (EXPERIMENT == 7)
+    uint8_t* shouldTerminate;
+    uint8_t* shouldStartOver;
+    uint8_t* checkedInterval;
+    #endif
 };
 
 void* solveSHA();

@@ -39,36 +39,68 @@ uint64_t* bruteforce(uint8_t recvHash[], uint64_t start, uint64_t end, uint64_t*
     }
     return return_answer;
 }
-#elif (EXPERIMENT == 5)
+#elif (EXPERIMENT == 5 || EXPERIMENT == 7)
 #include "Experiment5/Split_request_into_threads.h"
 extern pthread_mutex_t answerMutex;
 extern pthread_cond_t answerCond;
+#if (EXPERIMENT == 7)
+extern pthread_cond_t waitCond;
+extern pthread_cond_t scWaitCond;
+#endif
 void* bruteforce(void* argument) {
+    // how can I make it so it does not check the same interval twice. Cannot simply use isDone,
+    // because what if it is set to 1, and answer is found and another is started, then it would need to check its interval.
+    printf("[bf,%lu] Starting bruteforce.\n", pthread_self());
     struct solveNode* node = argument;
-    // Loop through all numbers between start and end.
-    for (uint64_t answer = node->start; answer<node->end; answer++) {
-        // Convert the number in start to an unsigned char array for the SHA256 method.
-        unsigned char valueToHash[sizeof(answer)];
-        memcpy(valueToHash, &answer, sizeof(answer));
-
-        // Hash the value.
-        uint8_t hash[SHA256_DIGEST_LENGTH];
-        SHA256(valueToHash, sizeof(valueToHash), hash);
-
-        // Compare the resulting hash with the received one. Break loop iff they are equal.
-        int comparisonRes = memcmp(hash, node->hash, SHA256_DIGEST_LENGTH);
-        if (comparisonRes == 0) {
-            pthread_mutex_lock(&answerMutex);
-            *(*node).answer = answer;
-            *(*node).answerNotFound = 0;
-            pthread_mutex_unlock(&answerMutex);
-            #if(TEST)
-                printf("Sending signal.\n");
-            #endif
-            pthread_cond_signal(&answerCond);
-            break;
+    #if (EXPERIMENT == 7)
+    while (1) {
+        // sleep(1);
+        // printf("[bf,%lu] Trying to lock to check if should wait.\n", pthread_self());
+        pthread_mutex_lock(&answerMutex);
+        while ((!*(*node).answerNotFound || *(*node).checkedInterval) && !*(*node).shouldTerminate) {
+            printf("[bf,%lu] Waiting for next request.\n", pthread_self());
+            pthread_cond_wait(&waitCond, &answerMutex);
+            printf("[bf,%lu] I've woken up.\n", pthread_self());
         }
+        pthread_mutex_unlock(&answerMutex);
+        printf("[bf,%lu] Looking in my interval.\n", pthread_self());
+        *(*node).shouldStartOver = 0;
+        // Loop through all numbers between start and end.
+        for (uint64_t answer = node->start; answer<=node->end && *(*node).answerNotFound && !*(*node).shouldStartOver; answer++) {
+    #elif (EXPERIMENT == 5)
+        for (uint64_t answer = node->start; answer<node->end; answer++) {
+    #endif
+            // Convert the number in start to an unsigned char array for the SHA256 method.
+            unsigned char valueToHash[sizeof(answer)];
+            memcpy(valueToHash, &answer, sizeof(answer));
+
+            // Hash the value.
+            uint8_t hash[SHA256_DIGEST_LENGTH];
+            SHA256(valueToHash, sizeof(valueToHash), hash);
+
+            // Compare the resulting hash with the received one. Break loop iff they are equal.
+            int comparisonRes = memcmp(hash, node->hash, SHA256_DIGEST_LENGTH);
+            if (comparisonRes == 0) {
+                printf("[bf,%lu] I found the answer.\n", pthread_self());
+                pthread_mutex_lock(&answerMutex);
+                *(*node).answer = answer;
+                *(*node).answerNotFound = 0;
+                pthread_cond_signal(&answerCond);
+                pthread_mutex_unlock(&answerMutex);
+                break;
+            }
+        }
+        #if (EXPERIMENT == 7)
+        if (*(*node).shouldTerminate)
+            break;
+        if (*(*node).answerNotFound && !*(*node).shouldStartOver)
+            *(*node).checkedInterval = 1;
+        printf("[bf,%lu] Done with my interval.\n", pthread_self());
     }
+    printf("[bf,%lu] Terminating.\n", pthread_self());
+    #elif (EXPERIMENT == 5)
+    while (1) sleep(30);
+        #endif
 }
 #else
 int bruteforce(struct node* node) {

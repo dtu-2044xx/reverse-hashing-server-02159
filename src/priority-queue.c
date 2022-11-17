@@ -56,7 +56,7 @@ void insert(struct node* newNode, int socket) {
 void getFirstElement(struct node** node) {
     if (listIsEmpty) {
         listIsEmpty=2;
-        #if (EXPERIMENT == 5)
+        #if (EXPERIMENT == 5 || EXPERIMENT == 7)
             *node = NULL;
         #endif
         return;

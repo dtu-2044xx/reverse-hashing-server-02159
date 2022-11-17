@@ -15,7 +15,7 @@
 #if (EXPERIMENT == 4 || EXPERIMENT == 6)
     #include "Experiment4/Multiple_thread_pools_experiment_4.h"
 #endif
-#if (EXPERIMENT == 5)
+#if (EXPERIMENT == 5 || EXPERIMENT == 7)
     #include "Experiment5/Split_request_into_threads.h"
 #endif
 
