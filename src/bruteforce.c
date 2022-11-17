@@ -55,9 +55,11 @@ void* bruteforce(void* argument) {
     while (1) {
         printf("[bf,%lu] Trying to lock to check if should wait.\n", pthread_self());
         pthread_mutex_lock(&answerMutex);
+        // If the thread should not terminate and
+        // the answer has been found or thread has already checked its interval
         while ((!*(*node).answerNotFound || *(*node).checkedInterval) && !*(*node).shouldTerminate) {
             printf("[bf,%lu] Waiting for next request.\n", pthread_self());
-            pthread_cond_wait(&waitCond, &answerMutex);
+            pthread_cond_wait(&waitCond, &answerMutex); // Wait until there is a new request to solve.
             printf("[bf,%lu] I've woken up.\n", pthread_self());
         }
         pthread_mutex_unlock(&answerMutex);

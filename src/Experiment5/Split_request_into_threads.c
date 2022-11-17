@@ -77,7 +77,7 @@ pthread_cond_t waitCond = PTHREAD_COND_INITIALIZER;
 pthread_cond_t scWaitCond = PTHREAD_COND_INITIALIZER;
 void* solveSHA() { // solveCoordinator
     // Takes requests from priority queue and splits it into smaller intervals being solved in parallel.
-    // Does not cancel the threads when answer is found. They go to sleep instead waiting to be woken up.
+    // Does not cancel the threads when answer is found. They go to sleep instead, waiting to be woken up.
     // Terminates when there are no more requests in the priority queue.
 
     printf("[sc] solveCoordinator starting.\n");
@@ -86,13 +86,14 @@ void* solveSHA() { // solveCoordinator
     uint8_t* answerNotFound = (uint8_t*) malloc(sizeof(uint8_t));
     uint8_t* shouldTerminate = (uint8_t*) malloc(sizeof(uint8_t));
     *shouldTerminate = 0;
+    // Defining array of threads, later used to create and join threads.
+    pthread_t threads[AMOUNT_OF_SOLVER_THREADS];
     // Defining nodes containing information each thread will need.
     // Saving these in an array so solveCoordinator has access to all of them.
-    // Defining array of nodes and threads
+    // One node is passed to each solver-thread.
     struct solveNode* pointers[AMOUNT_OF_SOLVER_THREADS];
-    pthread_t threads[AMOUNT_OF_SOLVER_THREADS];
     for (int i = 0; i < AMOUNT_OF_SOLVER_THREADS; i++) {
-        // Defining the fields of the nodes that are pointers and do not change.
+        // Defining those fields of the nodes that are pointers, since they do not change.
         struct solveNode* solveNode = (struct solveNode*) malloc(sizeof(struct solveNode));
         (*solveNode).answer = answer;
         (*solveNode).answerNotFound = answerNotFound;
@@ -101,21 +102,19 @@ void* solveSHA() { // solveCoordinator
         (*solveNode).shouldStartOver = shouldStartOver;
         uint8_t* checkedInterval = (uint8_t*) malloc(sizeof(uint8_t));
         (*solveNode).checkedInterval = checkedInterval;
-        // Saving node in array so the solveCoordinator has access to it
+        // Saving node in array so the solveCoordinator has access to it.
         pointers[i] = solveNode;
-        // Create new thread saved in array, providing a node used for communication
+        // Create new thread saved in array, providing a node used for communication.
         if (pthread_create(&threads[i], NULL, bruteforce, (void*) pointers[i]) != 0)
             printf("[sc] Creation of pthread failed.\n");
     }
-    
-    // Getting a request from priority queue.
     struct node* node = NULL;
     pthread_mutex_lock(&queue);
-    getFirstElement(&node);
+    getFirstElement(&node); // Get a request from priority queue.
     pthread_mutex_unlock(&queue);
     // Solving the request if there was one.
     while (node != NULL) {
-        // Defining the remaining fields of the nodes.
+        // Defining the remaining fields of the nodes, that change for every new request.
         uint64_t interval = ((*node).end - (*node).start) / AMOUNT_OF_SOLVER_THREADS;
         for (int i = 0; i < AMOUNT_OF_SOLVER_THREADS; i++) {
             memcpy(&(*pointers[i]).hash, &(*node).hash, sizeof((*node).hash));
@@ -124,6 +123,7 @@ void* solveSHA() { // solveCoordinator
         }
         printf("[sc] Trying to lock, so I can set to 1, broadcast, wait.\n");
         pthread_mutex_lock(&answerMutex);
+        // Resetting values of nodes to their default value, now that a new request is about to be solved.
         for (int i = 0; i < AMOUNT_OF_SOLVER_THREADS; i++) {
             *(*pointers[i]).shouldStartOver = 1;
             *(*pointers[i]).checkedInterval = 0;
@@ -131,7 +131,7 @@ void* solveSHA() { // solveCoordinator
         printf("[sc] Waiting until all solvers are sleeping.\n");
         *answerNotFound = 1; // Tell the solver-threads that there is a request to solve.
         pthread_cond_broadcast(&waitCond); // Wake up all the solver-threads.
-        // Wait if an answer has not been found.
+        // Wait until an answer has been found.
         while (*answerNotFound) {
             printf("[sc] Waiting for answer to be found.\n");
             pthread_cond_wait(&answerCond, &answerMutex);
@@ -141,10 +141,10 @@ void* solveSHA() { // solveCoordinator
         send_response(*answer, (*node).socket); // Return answer.
         pushSolution((*node).hash, *answer); // Save answer for potential later use.
         pthread_mutex_unlock(&answerMutex);
-        // Free old node and get a new request to solve.
-        free(node);
+         
+        free(node); // Free old node
         pthread_mutex_lock(&queue);
-        getFirstElement(&node);
+        getFirstElement(&node); // Get a new request to solve.
         pthread_mutex_unlock(&queue);
     }
     printf("[sc] Asking threads to terminate.\n");
@@ -159,10 +159,15 @@ void* solveSHA() { // solveCoordinator
     }
     printf("[sc] Threads terminated.\n");
     // Free the memory allocated in the beginning of this function call
-    for (int i = 0; i < AMOUNT_OF_SOLVER_THREADS; i++) free(pointers[i]);
+    for (int i = 0; i < AMOUNT_OF_SOLVER_THREADS; i++) {
+        free((*pointers[i]).shouldStartOver);
+        free((*pointers[i]).checkedInterval);
+        free(pointers[i]);
+    }
     free(answer);
     free(answerNotFound);
     free(shouldTerminate);
+
     printf("Solvecoordinator terminating.\n");
 }
 #endif
