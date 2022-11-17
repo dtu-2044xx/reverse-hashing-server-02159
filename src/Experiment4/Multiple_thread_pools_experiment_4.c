@@ -7,58 +7,88 @@ void initialize_thread_pools() {
     pthread_mutex_init(&event_mutex,NULL);
 
     pthread_cond_init(&busy_cond,NULL);// Shared by event and all threadpools.
-    test_pool_2.busy_cond = &busy_cond;
-    test_pool.busy_cond = &busy_cond;
 
     // Big thread pool:
-    test_queue.push = push;
-    test_queue.pop = pop;
-    test_queue.len = 0;
-    test_queue.head = NULL;
-    test_queue.tail = NULL;
-    pthread_mutex_init(&work_queue_mutex,NULL);
-    pthread_mutex_init(&req_answer_mutex,NULL);
-    pthread_cond_init(&queue_cond,NULL);
+    big_pool.busy_cond = &busy_cond;
+    big_queue.push = push;
+    big_queue.pop = pop;
+    big_queue.len = 0;
+    big_queue.head = NULL;
+    big_queue.tail = NULL;
+    pthread_mutex_init(&big_work_queue_mutex,NULL);
+    pthread_mutex_init(&big_req_answer_mutex,NULL);
+    pthread_cond_init(&big_queue_cond,NULL);
     #if (EXPERIMENT == 6)
-    sem_init(&sync_threads_semaphore_big,0,0);
+    sem_init(&big_sync_threads_semaphore,0,0);
     #endif
-    test_pool.thread_amount = THREAD_POOL_SIZE_BIG;
-    test_pool.is_busy = malloc(sizeof(uint8_t));
-    *test_pool.is_busy = 0;
-    test_pool.work_queue = &test_queue;
-    test_pool.work_queue_mutex = &work_queue_mutex;
-    test_pool.req_answer_mutex = &req_answer_mutex;
-    test_pool.queue_cond = &queue_cond;
+    big_pool.thread_amount = BIG_THREAD_POOL_SIZE;
+    big_pool.is_busy = malloc(sizeof(uint8_t));
+    *big_pool.is_busy = 0;
+    big_pool.work_queue = &big_queue;
+    big_pool.work_queue_mutex = &big_work_queue_mutex;
+    big_pool.req_answer_mutex = &big_req_answer_mutex;
+    big_pool.queue_cond = &big_queue_cond;
     #if (EXPERIMENT == 6)
-    test_pool.sync_threads_semaphore = &sync_threads_semaphore_big;
+    big_pool.sync_threads_semaphore = &big_sync_threads_semaphore;
     #endif
-    test_pool.create_threads = create_threads;
-    test_pool.create_threads(&test_pool);
+    big_pool.create_threads = create_threads;
+    big_pool.create_threads(&big_pool);
 
+    #if (POOLS > 1)
     // Medium thread pool:
-    test_queue_2.push = push;
-    test_queue_2.pop = pop;
-    test_queue_2.len = 0;
-    test_queue_2.head = NULL;
-    test_queue_2.tail = NULL;
-    pthread_mutex_init(&work_queue_mutex_2,NULL);
-    pthread_mutex_init(&req_answer_mutex_2,NULL);
-    pthread_cond_init(&queue_cond_2,NULL);
+    med_pool.busy_cond = &busy_cond;
+    med_queue.push = push;
+    med_queue.pop = pop;
+    med_queue.len = 0;
+    med_queue.head = NULL;
+    med_queue.tail = NULL;
+    pthread_mutex_init(&med_work_queue_mutex,NULL);
+    pthread_mutex_init(&med_req_answer_mutex,NULL);
+    pthread_cond_init(&med_queue_cond,NULL);
     #if (EXPERIMENT == 6)
-    sem_init(&sync_threads_semaphore_med,0,0);
+    sem_init(&med_sync_threads_semaphore,0,0);
     #endif
-    test_pool_2.thread_amount = THREAD_POOL_SIZE_MED;
-    test_pool_2.is_busy = malloc(sizeof(uint8_t));
-    *test_pool_2.is_busy = 0;
-    test_pool_2.work_queue = &test_queue_2;
-    test_pool_2.work_queue_mutex = &work_queue_mutex_2;
-    test_pool_2.req_answer_mutex = &req_answer_mutex_2;
-    test_pool_2.queue_cond = &queue_cond_2;
+    med_pool.thread_amount = MED_THREAD_POOL_SIZE;
+    med_pool.is_busy = malloc(sizeof(uint8_t));
+    *med_pool.is_busy = 0;
+    med_pool.work_queue = &med_queue;
+    med_pool.work_queue_mutex = &med_work_queue_mutex;
+    med_pool.req_answer_mutex = &med_req_answer_mutex;
+    med_pool.queue_cond = &med_queue_cond;
     #if (EXPERIMENT == 6)
-    test_pool_2.sync_threads_semaphore = &sync_threads_semaphore_med;
+    med_pool.sync_threads_semaphore = &med_sync_threads_semaphore;
     #endif
-    test_pool_2.create_threads = create_threads;
-    test_pool_2.create_threads(&test_pool_2);
+    med_pool.create_threads = create_threads;
+    med_pool.create_threads(&med_pool);
+    #endif
+
+    #if (POOLS > 2)
+    // Small thread pool:
+    sml_pool.busy_cond = &busy_cond;
+    sml_queue.push = push;
+    sml_queue.pop = pop;
+    sml_queue.len = 0;
+    sml_queue.head = NULL;
+    sml_queue.tail = NULL;
+    pthread_mutex_init(&sml_work_queue_mutex,NULL);
+    pthread_mutex_init(&sml_req_answer_mutex,NULL);
+    pthread_cond_init(&sml_queue_cond,NULL);
+    #if (EXPERIMENT == 6)
+    sem_init(&sml_sync_threads_semaphore,0,0);
+    #endif
+    sml_pool.thread_amount = SML_THREAD_POOL_SIZE;
+    sml_pool.is_busy = malloc(sizeof(uint8_t));
+    *sml_pool.is_busy = 0;
+    sml_pool.work_queue = &sml_queue;
+    sml_pool.work_queue_mutex = &sml_work_queue_mutex;
+    sml_pool.req_answer_mutex = &sml_req_answer_mutex;
+    sml_pool.queue_cond = &sml_queue_cond;
+    #if (EXPERIMENT == 6)
+    sml_pool.sync_threads_semaphore = &sml_sync_threads_semaphore;
+    #endif
+    sml_pool.create_threads = create_threads;
+    sml_pool.create_threads(&sml_pool);
+    #endif
 }
 
 void* solveSHA() {
@@ -68,45 +98,70 @@ void* solveSHA() {
     pthread_mutex_unlock(&queue);
     if (node == NULL) printf("[event] Node is NULL.\n");
     while (node != NULL) {
-        //printf("%ld\n",node->urgency);
-        #if (TEST)
-            printf("Big pool status = %d\nMed pool statuts = %d\n", *test_pool.is_busy, *test_pool_2.is_busy);
+        #if (POOLTEST)
+            printf("[EVENT] Event awake. Big pool status = %d\nMed pool statuts = %d\nSml pool statuts = %d\n", *big_pool.is_busy, *med_pool.is_busy, *sml_pool.is_busy);
         #endif
         while (node != NULL) {
-            if (!*test_pool.is_busy && node->urgency > 15000000) {
-                pthread_mutex_lock(test_pool.work_queue_mutex);
-                uint64_t interval = (node->end-node->start)/THREAD_POOL_SIZE_BIG;
-                for (int i=0; i<THREAD_POOL_SIZE_BIG; i++) {
+            if (!*big_pool.is_busy) {
+                pthread_mutex_lock(big_pool.work_queue_mutex);
+                uint64_t interval = (node->end-node->start)/BIG_POOL_SPLIT;
+                for (int i=0; i<BIG_POOL_SPLIT; i++) {
                     uint64_t start = node->start + interval * i;
-                    uint64_t end = i == THREAD_POOL_SIZE_BIG-1 ? node->end : node->start + interval * (i+1) - 1;
-                    if (test_queue.len == 0) *test_pool.is_busy = 1;
-                    test_queue.push(&test_queue,*node,start,end);
-                    #if (TEST)
-                        printf("Big pool got pushed, len = %d\n", test_queue.len);
+                    uint64_t end = i == BIG_POOL_SPLIT-1 ? node->end : node->start + interval * (i+1) - 1;
+                    if (big_queue.len == 0) *big_pool.is_busy = 1;
+                    big_queue.push(&big_queue,*node,start,end);
+                    #if (POOLTEST)
+                        printf("[EVENT] Big pool got pushed, len = %d\n", big_queue.len);
                     #endif
                 }
-                pthread_mutex_unlock(test_pool.work_queue_mutex);
-                pthread_cond_signal(test_pool.queue_cond);
+                pthread_mutex_unlock(big_pool.work_queue_mutex);
+                pthread_cond_signal(big_pool.queue_cond);
                 free(node);
                 node = NULL;
-            } else if (!*test_pool_2.is_busy) {
-                pthread_mutex_lock(test_pool_2.work_queue_mutex);
-                uint64_t interval = (node->end-node->start)/THREAD_POOL_SIZE_MED;
-                for (int i=0; i<THREAD_POOL_SIZE_MED; i++) {
+            }
+            #if (POOLS > 1) 
+            else if (!*med_pool.is_busy) {
+                pthread_mutex_lock(med_pool.work_queue_mutex);
+                uint64_t interval = (node->end-node->start)/MED_POOL_SPLIT;
+                for (int i=0; i<MED_POOL_SPLIT; i++) {
                     uint64_t start = node->start + interval * i;
-                    uint64_t end = i == THREAD_POOL_SIZE_MED-1 ? node->end : node->start + interval * (i+1) - 1;
-                    if (test_queue_2.len == 0) *test_pool_2.is_busy = 1;
-                    test_queue_2.push(&test_queue_2,*node,start,end);
-                    #if (TEST)
-                        printf("Med pool got pushed, len = %d\n", test_queue_2.len);
+                    uint64_t end = i == MED_POOL_SPLIT-1 ? node->end : node->start + interval * (i+1) - 1;
+                    if (med_queue.len == 0) *med_pool.is_busy = 1;
+                    med_queue.push(&med_queue,*node,start,end);
+                    #if (POOLTEST)
+                        printf("[EVENT] Med pool got pushed, len = %d\n", med_queue.len);
                     #endif
                 }
-                pthread_mutex_unlock(test_pool_2.work_queue_mutex);
-                pthread_cond_signal(test_pool_2.queue_cond);
+                pthread_mutex_unlock(med_pool.work_queue_mutex);
+                pthread_cond_signal(med_pool.queue_cond);
                 free(node);
                 node = NULL;
-            } else {
+            }
+            #endif
+            #if (POOLS > 2)
+            else if (!*sml_pool.is_busy) {
+                pthread_mutex_lock(sml_pool.work_queue_mutex);
+                uint64_t interval = (node->end-node->start)/SML_POOL_SPLIT;
+                for (int i=0; i<SML_POOL_SPLIT; i++) {
+                    uint64_t start = node->start + interval * i;
+                    uint64_t end = i == SML_POOL_SPLIT-1 ? node->end : node->start + interval * (i+1) - 1;
+                    if (sml_queue.len == 0) *sml_pool.is_busy = 1;
+                    sml_queue.push(&sml_queue,*node,start,end);
+                    #if (POOLTEST)
+                        printf("[EVENT] Sml pool got pushed, len = %d\n", sml_queue.len);
+                    #endif
+                }
+                pthread_mutex_unlock(sml_pool.work_queue_mutex);
+                pthread_cond_signal(sml_pool.queue_cond);
+                free(node);
+                node = NULL;
+            }
+            #endif
+            else {
                 pthread_mutex_lock(&event_mutex);
+                #if (POOLTEST)
+                    printf("[EVENT] Event waiting. Big pool status = %d\nMed pool statuts = %d\nSml pool statuts = %d\n\n", *big_pool.is_busy, *med_pool.is_busy, *sml_pool.is_busy);
+                #endif
                 pthread_cond_wait(&busy_cond, &event_mutex);
                 pthread_mutex_unlock(&event_mutex);
             }

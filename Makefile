@@ -1,6 +1,6 @@
 LIBS =  -lpthread -lssl -lcrypto -lrt
 OUTPUT = server
-OBJS = obj/server.o obj/bruteforce.o obj/event-handler.o obj/tcp-connection.o obj/fifo-queue.o obj/threadpool.o obj/parse-request.o obj/priority-queue.o obj/solutions.o obj/Sha_multithreaded_small_packets.o obj/Sha_multithreaded_small_packets_no_busy.o obj/Sha_multithreaded_small_packets_no_busy_experiment3.o obj/Multiple_thread_pools_experiment_4.o obj/Experiment_5_Split_request_into_threads.o
+OBJS = obj/server.o obj/bruteforce.o obj/event-handler.o obj/tcp-connection.o obj/fifo-queue.o obj/threadpool.o obj/parse-request.o obj/priority-queue.o obj/solutions.o obj/Sha_milestone.o obj/Sha_multithreaded_small_packets.o obj/Sha_multithreaded_small_packets_no_busy.o obj/Sha_multithreaded_small_packets_no_busy_experiment3.o obj/Multiple_thread_pools_experiment_4.o obj/Experiment_5_Split_request_into_threads.o
 
 $(OUTPUT): $(OBJS)
 	gcc $(OBJS) -o $@ $(LIBS) -O3
@@ -31,6 +31,10 @@ obj/priority-queue.o: src/priority-queue.c src/priority-queue.h
 
 obj/solutions.o: src/solutions.c src/solutions.h
 	gcc -c src/solutions.c -o $@
+
+obj/Sha_milestone.o: src/Milestone/Sha_milestone.c src/Milestone/Sha_milestone.h
+	gcc -c src/Milestone/Sha_milestone.c -o $@
+
 
 obj/Sha_multithreaded_small_packets.o: src/Experiment1/Sha_multithreaded_small_packets.c src/Experiment1/Sha_multithreaded_small_packets.h
 	gcc -c src/Experiment1/Sha_multithreaded_small_packets.c -o $@
