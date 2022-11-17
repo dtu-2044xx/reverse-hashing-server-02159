@@ -39,17 +39,12 @@ uint64_t* bruteforce(uint8_t recvHash[], uint64_t start, uint64_t end, uint64_t*
     }
     return return_answer;
 }
-#else
-#if (EXPERIMENT == 5)
-    #include "Experiment5/Split_request_into_threads.h"
-    extern pthread_mutex_t answerMutex;
-    extern pthread_cond_t answerCond;
-    void* bruteforce(void* argument) {
-        struct solveNode* node = argument;
-#else
-    int bruteforce(struct node* node) {
-    int status=0;
-#endif
+#elif (EXPERIMENT == 5)
+#include "Experiment5/Split_request_into_threads.h"
+extern pthread_mutex_t answerMutex;
+extern pthread_cond_t answerCond;
+void* bruteforce(void* argument) {
+    struct solveNode* node = argument;
     // Loop through all numbers between start and end.
     for (uint64_t answer = node->start; answer<node->end; answer++) {
         // Convert the number in start to an unsigned char array for the SHA256 method.
@@ -63,10 +58,6 @@ uint64_t* bruteforce(uint8_t recvHash[], uint64_t start, uint64_t end, uint64_t*
         // Compare the resulting hash with the received one. Break loop iff they are equal.
         int comparisonRes = memcmp(hash, node->hash, SHA256_DIGEST_LENGTH);
         if (comparisonRes == 0) {
-        #if (EXPERIMENT == 5)
-            // #if(TEST)
-            //     printf("I found the answer.\n");
-            // #endif
             pthread_mutex_lock(&answerMutex);
             *(*node).answer = answer;
             *(*node).answerNotFound = 0;
@@ -76,20 +67,33 @@ uint64_t* bruteforce(uint8_t recvHash[], uint64_t start, uint64_t end, uint64_t*
             #endif
             pthread_cond_signal(&answerCond);
             break;
-        #else
+        }
+    }
+}
+#else
+int bruteforce(struct node* node) {
+    int status=0;
+    // Loop through all numbers between start and end.
+    for (uint64_t answer = node->start; answer<node->end; answer++) {
+        // Convert the number in start to an unsigned char array for the SHA256 method.
+        unsigned char valueToHash[sizeof(answer)];
+        memcpy(valueToHash, &answer, sizeof(answer));
+
+        // Hash the value.
+        uint8_t hash[SHA256_DIGEST_LENGTH];
+        SHA256(valueToHash, sizeof(valueToHash), hash);
+
+        // Compare the resulting hash with the received one. Break loop iff they are equal.
+        int comparisonRes = memcmp(hash, node->hash, SHA256_DIGEST_LENGTH);
+        if (comparisonRes == 0) {
             pushSolution((*node).hash, answer);
             int socket=(*node).socket;
             //free(node); // the fields of the structure can still be accessed after this, so is this done correctly?
             send_response(answer, socket);;
             status=1;
             break;
-        #endif
         }
     }
-    #if (EXPERIMENT == 5)
-        while (1) sleep(30);
-    #else
-        return status;
-    #endif
+    return status;
 }
 #endif
