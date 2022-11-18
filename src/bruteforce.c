@@ -11,7 +11,6 @@
 
 #if (EXPERIMENT == 4 || EXPERIMENT == 6)
 uint64_t* bruteforce(uint8_t recvHash[], uint64_t start, uint64_t end, uint64_t* req_answer, pthread_mutex_t* req_answer_mutex) {
-    uint64_t answer = start;                                                // Stores all possible answers.
     uint8_t been_found = 0;                                                 // "Boolean" indicating if the answer has been found, even if it was another thread.
     uint64_t* return_answer = NULL;                                         // Pointer to the actual answer (if not null by the end).
     uint8_t hash[SHA256_DIGEST_LENGTH];                                     // Stores the SHA256 hashing result.
@@ -21,11 +20,10 @@ uint64_t* bruteforce(uint8_t recvHash[], uint64_t start, uint64_t end, uint64_t*
     if (req_answer != NULL) return return_answer;                           // Check if null, if not then the answer has been found by another thread.
     pthread_mutex_unlock(req_answer_mutex);                                 // Unlock the answer.
 
-    for (answer = start; answer<=end && !been_found; answer++) {            // Try out all possible answers.
-        memcpy(valueToHash, &answer, sizeof(answer));                       // Copy the answer to try into said array.
-        SHA256(valueToHash, sizeof(valueToHash), hash);                     // Hash the possible answer.
-        int comparisonRes = memcmp(hash, recvHash, SHA256_DIGEST_LENGTH);   // Compare the hash result with the client's hash.
-        if (comparisonRes == 0) {                                           // Check if the hashes were equal.
+    for (uint64_t answer = start; answer<=end && !been_found; answer++) {   // Try out all possible answers.
+        memcpy(valueToHash, &answer, 8);                                    // Copy the answer to try into said array.
+        SHA256(valueToHash, 8, hash);                                       // Hash the possible answer.
+        if (memcmp(hash, recvHash, SHA256_DIGEST_LENGTH) == 0) {            // Check if the hashes were equal.
             been_found = 1;                                                 // Indicate the answer has been found.
             pthread_mutex_lock(req_answer_mutex);                           // Lock the answer.
             return_answer = malloc(sizeof(uint8_t));                        // Allocate space for the answer integer.
