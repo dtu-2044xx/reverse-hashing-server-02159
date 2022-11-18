@@ -67,9 +67,10 @@ void* bruteforce(void* argument) {
 
         // Loop through all numbers between start and end.
     #if (EXPERIMENT == 7)
-        for (uint64_t answer = start; answer <= end && *(*node).answerNotFound && !*(*node).shouldStartOver; answer++) { //??? if doing ++ before is correct, change it here
+        for (uint64_t answer = start; answer <= end && *(*node).answerNotFound && !*(*node).shouldStartOver; answer++) {
     #elif (EXPERIMENT == 5)
-        for (uint64_t answer = start; answer <= end; answer++) { //??? if doing ++ before is correct, change it here
+        for (uint64_t answer = start; answer <= end; answer++) { // Experiment 5a
+        // for (uint64_t answer = start; answer <= end && *(*node).answerNotFound; answer++) { // Experiment 5b
     #endif
             // Copy the integer value to a char array.
             memcpy(valueToHash, &answer, 8);
@@ -106,7 +107,7 @@ int bruteforce(struct node* node) {
     uint64_t end = node->end;
 
     // Loop through all numbers between start and end.
-    for (uint64_t answer = start; answer < end; ++answer) { //??? Why add before and not after? Don't we miss the first one?
+    for (uint64_t answer = start; answer < end; answer++) {
        
         // Copy the integer value to a char array.
         memcpy(valueToHash, &answer, 8);
