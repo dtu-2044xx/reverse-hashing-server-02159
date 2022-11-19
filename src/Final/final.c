@@ -15,6 +15,7 @@ struct lookupResult result; //struct to hold already found solutions.
 //since workers are not stopped, we need to save solved flags in an array. This is to not get paralllel threads errors.
 int index_sha;
 int solution_found[MAXTHREADS] ;
+int node_size=sizeof(struct node);
 
 int sha_threads_awailable; //tracks how many threads are ready for a new task
 int worker_busy[MAXTHREADS]; //Ararys for multithreading
@@ -45,6 +46,7 @@ void solveSHAMultithreadedSmallPackets(struct node* node){
             //Check if thread is ready
             if  (worker_busy[i]==0){
                 //Set node in array to the next interval to search
+                //memcpy(node_array[i],node*, node_size);
                 node_array[i]=*node; //make a copy 
                 node_array[i].start=current; //set interval for worker to search
                 node_array[i].end=current+SEARCH_INTERVAL; //set end of interval
