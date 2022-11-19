@@ -10,6 +10,7 @@
 #include "unistd.h"
 #include "../Experiment8/hash-table.h"
 
+
 int bruteforceFinal(struct node* node) {
     uint8_t hash[SHA256_DIGEST_LENGTH];
     uint64_t end = node->end;
@@ -23,11 +24,16 @@ int bruteforceFinal(struct node* node) {
     // Loop through all numbers between start and end.
     for (answer; answer < end; answer++) {
         SHA256(valueToHash, 8, hash);    // Hash the value.
-        if ((memcmp(&hash, &(node->hash), 8)) == 0) {   // Compare the first part of the result.
-            if ((memcmp(hash, node->hash, SHA256_DIGEST_LENGTH)) == 0) {    // Compare the resulting hash with the received one. Break loop iff they are equal.
-                pushSolution(node->hash, answer); //send solution to index.
-                send_response(answer, node->socket); //send responce to client, through tcp_connection.h
-                return 1;
+        if (hash[0] == node->hash[0]) {    // Compare the resulting hash with the received one. Break loop iff they are equal.
+            if (hash[1] == node->hash[1]) {    // Compare the resulting hash with the received one. Break loop iff they are equal.
+                if (hash[2] == node->hash[2]) {    // Compare the resulting hash with the received one. Break loop iff they are equal.
+           
+                    if ((memcmp(hash, node->hash, SHA256_DIGEST_LENGTH)) == 0) {    // Compare the resulting hash with the received one. Break loop iff they are equal.
+                        pushSolution(node->hash, answer); //send solution to index.
+                        send_response(answer, node->socket); //send responce to client, through tcp_connection.h
+                        return 1;
+                    }
+                }
             }
         }
     }
