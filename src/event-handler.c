@@ -48,7 +48,7 @@ void *event_handle(void * ptr){
         //initialize threads for Sha_multithreaded_small_packets
         initialize_threads();        
     #endif    
-    #if (EXPERIMENT==3 ||99)
+    #if (EXPERIMENT == 3 || EXPERIMENT == 99)
         //initialize threads for Sha_multithreaded_small_packets
         initialize_threads();        
     #endif
