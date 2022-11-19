@@ -6,6 +6,7 @@
 #include "messages.h"
 #include "solutions.h"
 #include "parse-request.h"
+#include "Experiment8/hash-table.h"
 
 /*
 This file is for handling network input and output.
@@ -66,8 +67,14 @@ void *listener(void* port){
         req= parse_request(recvMsg);
         
         //Check if we have already done this SHA
-        struct lookupResult result;
-        result=lookup(req.hash);
+        #if (EXPERIMENT == 8)
+            hashLookup result;
+            result=hash_table_lookup(req.hash);
+        #else
+            struct lookupResult result;
+            result=lookup(req.hash);
+        #endif
+        
     // if we have calculated, we send reply imidiately
     if (result.exists){
         #if (TEST)

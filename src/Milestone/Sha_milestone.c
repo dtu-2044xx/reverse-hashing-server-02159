@@ -1,5 +1,5 @@
 #include "../messages.h"
-#if (EXPERIMENT==0)
+#if (EXPERIMENT==0 || EXPERIMENT==8)
 #include <pthread.h>
 #include "../priority-queue.h"
 #include "Sha_milestone.h"

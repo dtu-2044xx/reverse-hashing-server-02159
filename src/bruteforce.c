@@ -8,6 +8,8 @@
 #include "solutions.h"
 #include "tcp-connection.h"
 #include "unistd.h"
+#include "Experiment8/hash-table.h"
+
 
 #if (EXPERIMENT == 4 || EXPERIMENT == 6)
 uint64_t* bruteforce(uint8_t recvHash[], uint64_t start, uint64_t end, uint64_t* req_answer, pthread_mutex_t* req_answer_mutex) {
@@ -100,6 +102,7 @@ void* bruteforce(void* argument) {
 #else
 int bruteforce(struct node* node) {
     int status=0;
+    int count = 0;
     uint8_t hash[SHA256_DIGEST_LENGTH];
     unsigned char valueToHash[8];
     uint64_t start = node->start;
@@ -116,12 +119,31 @@ int bruteforce(struct node* node) {
 
         // Compare the resulting hash with the received one. Break loop iff they are equal.
         if ((memcmp(hash, node->hash, SHA256_DIGEST_LENGTH)) == 0) {
-            pushSolution(node->hash, answer);
+            #if (EXPERIMENT==8)
+                test((*node).hash, answer);
+            #else
+                pushSolution(node->hash, answer);
+            #endif
             //free(node); // the fields of the structure can still be accessed after this, so is this done correctly?
             send_response(answer, node->socket);
             status=1;
             break;
         }
+
+        #if (EXPERIMENT == 8)
+        //check in hashTable
+        count++;
+        if(count == 10000) {
+            count = 0;
+            hashLookup tmp = hash_table_lookup(node->hash);
+            if(tmp.exists == 1){
+
+                send_response(tmp.value, node->socket);
+                status=1;
+                break;    
+            }
+        }
+        #endif
     }
     return status;
 }

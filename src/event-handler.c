@@ -3,7 +3,7 @@
 #include "parse-request.h"
 #include "solutions.h"
 #include <pthread.h>
-#if (EXPERIMENT==0)
+#if (EXPERIMENT==0 || EXPERIMENT==8)
     #include "Milestone/Sha_milestone.h"
 #endif
 #if (EXPERIMENT==1)
@@ -20,6 +20,9 @@
 #endif
 #if (EXPERIMENT == 5 || EXPERIMENT == 7)
     #include "Experiment5/Split_request_into_threads.h"
+#endif
+#if (EXPERIMENT == 8)
+    #include "Experiment8/hash-table.h"
 #endif
 
 int index_sha;
