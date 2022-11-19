@@ -1,6 +1,6 @@
 //#ifndef SOLUTIONS
 //#define SOLUTIONS
-#define TABLE_SIZE 20
+#define TABLE_SIZE 100
 //#define SHA256_DIGEST_LENGTH 8
 
 #include <stdio.h>
