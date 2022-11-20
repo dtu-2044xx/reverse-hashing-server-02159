@@ -205,11 +205,11 @@ The results in the table mostly make sense. Experiment 5b gets faster when incre
 
 The following graph shows the data from the table above. Experiment 3 is red, Experiment 5a is brown, Experiment 5b is blue and Experiment 7 is green. The milestone is black, and cannot change the amount of solver-threads it creates, so it is simply a horizontal line.
 
-![](img\general.png)
+![Graph showing average score depending on amount of threads](/img/general.png)
 
 The following graph shows the data from the table above, but only showing the interval with the lowest scores. The colors are the same as for the graph above, but Experiment 5a cannot be seen, as no part of its graph is in this interval.
 
-![](img\zoom.png)
+![Graph showing average  score depending on amount of threads - snippet](/img/zoom.png)
 
 
 As the table and the first graph shows, Experiment 5a is slower than our current solution, Experiment 3. It is even slower than the milestone. Experiment 5b and Experiment 7 could, however, have potential for being faster than Experiment 3. This is not the case, however, when finding the average score of 1000 requests instead of 100, which can be seen in the following table. The test has only been run for 4 threads, since this was the fastest for all the experiments.
