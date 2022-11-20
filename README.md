@@ -1,14 +1,27 @@
+# General structure of our project
+We have split our project into smaller tasks. The milestone implementation waas done by splitting the design and implementation among the group. 
+## tcp-connection 
+    Tasked with handling communication, functions for recieving and sending information can be found here.
+## bruteforce
+    Functions for solving a reverse-SHA task. 
+## event-handler
+    Handles inner communication such as taking items from qeue, splitting into smaller tasks, ect.
+## priority.queue & fifo-queue
+    Queues for tasks currently not assigned by event-handler
+## parse-request
+    Handles the preproccess of network packages into a struct used in the rest of our server
+## solutions
+    Hold already solved solutions and lookup function to search this list.
+
 # Milestone
-
-
 Before the experiments began, we benchmarked our milestone on the OS-challenge server.
 in our benchmark, we have implemented the following
  - LinkedList queue
  - Linked list lookup table
  - A simple multithreading, where each SHA is proccessed on it's own thread.
+
 Our results on the DTU server was 
 46912712,49209078,50843354,51029900,49505678,49152505,50004891,49429497,47067762,49350624
-
 average : 49.250.600
 
 # Experiment 1 - Splitting each task into small bits, solving one SHA at a time (S204436)
@@ -19,7 +32,6 @@ The queue will also be utilized and will order the tasks by priority.
 
 ## Setup
 We create a thread pool of size `#MAXTHREADS` (found in messages.h). While there are tasks in the queue, we remove the highest priority task, split it into chunks of size `#SEARCH_INTERVAL` and give them to workers. the event-handler (main thread) and workers communicate with flags to show if they are ready for a new task. Critical parts are protected by semaphores. When a solution is found or we get to the end of the interval, the main thread stops working on the current task, and fetches the next task from the queue. Workers currently working are not halted but continue the current search.
-
 
 ## Result
 DTU result’s: 18.390.134,19.332.084,18.465.572,18.296.565
@@ -32,13 +44,49 @@ We get a significant speedup compared to the milestone. This is most likely due 
 A side effect of our queue used in this solution is the stalling of low priority tasks if the queue keeps getting high priority tasks. 
 
 
-# Experiment 2 - Mutexes faster than semiphores
-DTU results: 19337034,18829338,18599746,18980859,19075064,18842876,18871817,19043256
-DTU average: 18.947.498
-local results
-8483557,8037687,9231914,8934055,8011024,8585880,10016737
-,8906946,8510850,9072290,9023117,8736392,8837655,9419376
-# Experiment 3 - Busy waiting removed
+# Experiment 2, Mutex vs semaphores -Harald (S204436)
+## Motivation
+In the previous experiment we almost exclusively use semaphores to control critical regions. Experiment 2 tests if we can get a speedup by changing semaphores to mutexes, wherever possible.
+
+# Setup
+In the eventhandler, we change all semaphores controlling worker threads to mutexes. 
+If we assume the average task result is found around 15.000.000 and each task solves 25.000 solutions, we can calculate the total use of semaphores as:
+
+1000 tasks*15.000.000 solves/task* (1/25.000)  semaphores/solves  = 600.000 semaphores
+
+This is a minor experiment and is tested locally on my pc and compared to experiment 1.
+### local specs 
+- amd 4600h laptop processor 6 cores 12 threads
+- 32 GB ram
+- #MAXTHREADS =16 
+- #SEARCH_INTERVAL = 25000
+
+# Result 
+### Experiment 1 local results
+results: 8737876,8154490,10376554,9709407,8318860,10403447,8278587
+average:
+### Experiment 2 local results
+results: 8483557,8037687,9231914,8934055,8011024,8585880,10016737,8906946,8510850,9072290,9023117,8736392,8837655,9419376
+Average: 8.843.391
+
+## Conclusion
+Individual results fluctiate a bit, and 10+ test are run and an average is calculated to even out the result.
+The fluctuations are most likely due to other processes running in the background. 
+The experiment run locally show a minor speed increase and we expect this would also be shown if copied to the DTU-server. 
+
+# Experiment 3, Busy waiting’s influence on performance -Harald (S204436)
+## Motivation
+In our Experiment 1&2 the event-handler looks for workers, that are ready for a new task. 
+As there are no way of knowing if any are awailable, the event-handler is busy waiting, which slow down the program.
+This experiment is measuring the reduction in runtime, when busy waiting is replaced with a semaphore lock.
+
+## Setup
+In the function `solveSHAMultithreadedSmallPackets()` the while loop was running constantly. In experiment 3 we introduce  a semaphoreawailable_threads that count the number of workers awaiable. If no worker are ready, the event-handler locks and waits for a worker to wake it up. This is done with: 
+    sem_wait(&awailable_threads); //locking if no threads are awailable
+    sem_post(&awailable_threads); //put the semiphore back, so a thread can take it.
+      
+
+## Results
 DTU server results:
 16680477,17184708,16348012
 
@@ -47,6 +95,9 @@ local results:
 3.389.422, 3.342.682, 3.475.611,  3.489.834, 3.392.594 
 
 average : 3.418.029
+## Conclusion
+Both the results from the DTU server and the local results, show a significant speedup when busy waiting is handled with a semaphore. 
+
 
 # Experiment 4 and 6 (s204490) (WIP)
 ## Motivation

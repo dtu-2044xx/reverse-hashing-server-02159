@@ -16,7 +16,7 @@
 #define TEST                          0
 #define WORKERTEST                    0
 #define POOLTEST                      0
-#define EXPERIMENT                    7
+#define EXPERIMENT                    1
 #define POOLS                         3
 
 #define SEARCH_INTERVAL               25000    
