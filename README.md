@@ -36,8 +36,7 @@ We create a thread pool of size `#MAXTHREADS` (found in messages.h). While there
 ## Result
 DTU result’s: 18.390.134,19.332.084,18.465.572,18.296.565
 DTU average: 18.621.089 
-
-reduction: (1-(18.621.089/49.250.600)) *100%= 62.19% 
+Reduction: (1-(18.621.089/49.250.600)) *100%= 62.19% 
 
 ## Conclusion
 We get a significant speedup compared to the milestone. This is most likely due to the fact, that we utilize all the processing power of the system from task one, compared to the milestone which only use one thread per task. 
@@ -63,8 +62,8 @@ This is a minor experiment and is tested locally on my pc and compared to experi
 
 # Result 
 ### Experiment 1 local results
-results: 8737876,8154490,10376554,9709407,8318860,10403447,8278587
-average:
+results: 8737876,8154490,10376554,9709407,8318860,10403447,8278587,10157043,7976068,8648327
+average: 9.076.066
 ### Experiment 2 local results
 results: 8483557,8037687,9231914,8934055,8011024,8585880,10016737,8906946,8510850,9072290,9023117,8736392,8837655,9419376
 Average: 8.843.391
@@ -87,14 +86,12 @@ In the function `solveSHAMultithreadedSmallPackets()` the while loop was running
       
 
 ## Results
-DTU server results:
-16680477,17184708,16348012
+DTU server results:16680477,17184708,16348012
+Average: 16737732
+Reduction: (1-(16.737.732/18.621.089) *100%=10.1 %
 
-
-local results:
-3.389.422, 3.342.682, 3.475.611,  3.489.834, 3.392.594 
-
-average : 3.418.029
+local results: 3.389.422, 3.342.682, 3.475.611,  3.489.834, 3.392.594 
+Local average: 3.418.029
 ## Conclusion
 Both the results from the DTU server and the local results, show a significant speedup when busy waiting is handled with a semaphore. 
 
@@ -152,3 +149,11 @@ At first urgency was used to divide the requests in a specific pool, but after r
 
 ## Conclusion
 In conclusion the thread pool experiments seems to indicate that it is slower to utilize pools to work on multiple requests, rather than just using all possible threads on bruteforcing a single request. I.e. it seems to be faster to only work on one request at a time, rather than one multiple. The reason seems that a lot of time is used on handling the concurrency of the pools, i.e. locking and unlocking mutexes and waiting for signals. Some time also has to be used on pushing and popping onto the different queues, which in my implmentation also invovles allocating and freeing memory on the heap. While improvements could still have been made, such as allowing the event handler to push to a busy pool's queue, it did not seem worth it to implement it since other experiments seemed more viable to be a part of the final solution.
+
+# Final 
+
+## Motivation
+From all our experiments, we want to implement the best performing server possible. 
+## Setup
+We found that experiment3 gave us the best baseline for the final implementation.
+We also 
