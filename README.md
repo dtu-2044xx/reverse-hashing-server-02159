@@ -1,4 +1,6 @@
-# Experiments
+# Milestone
+
+
 Before the experiments began, we benchmarked our milestone on the OS-challenge server.
 in our benchmark, we have implemented the following
  - LinkedList queue
@@ -9,11 +11,27 @@ Our results on the DTU server was
 
 average : 49.250.600
 
-# Experiment 1 - Splitting each task into small bits, solving one SHA at a time
-10573049,9754889,10533772,9551356,9331239,9135677,9528887
+# Experiment 1 - Splitting each task into small bits, solving one SHA at a time (S204436)
+## Motivation
+The milestone solves the multithreading by creating a new thread for each new task. These are not prioritized in any way and only we only utilize the number of threads equal to the amount of tasks.
+We want to test if running each task on all threads, and only running the next task when the first one is done will improve the overall performance of the system. We expect this will improve the time per task when there are few tasks in the queue. 
+The queue will also be utilized and will order the tasks by priority.
 
-DTU results: 18390134,19332084,18465572,18296565
+## Setup
+We create a thread pool of size `#MAXTHREADS` (found in messages.h). While there are tasks in the queue, we remove the highest priority task, split it into chunks of size `#SEARCH_INTERVAL` and give them to workers. the event-handler (main thread) and workers communicate with flags to show if they are ready for a new task. Critical parts are protected by semaphores. When a solution is found or we get to the end of the interval, the main thread stops working on the current task, and fetches the next task from the queue. Workers currently working are not halted but continue the current search.
+
+
+## Result
+DTU result’s: 18.390.134,19.332.084,18.465.572,18.296.565
 DTU average: 18.621.089 
+
+reduction: (1-(18.621.089/49.250.600)) *100%= 62.19% 
+
+## Conclusion
+We get a significant speedup compared to the milestone. This is most likely due to the fact, that we utilize all the processing power of the system from task one, compared to the milestone which only use one thread per task. 
+A side effect of our queue used in this solution is the stalling of low priority tasks if the queue keeps getting high priority tasks. 
+
+
 # Experiment 2 - Mutexes faster than semiphores
 DTU results: 19337034,18829338,18599746,18980859,19075064,18842876,18871817,19043256
 DTU average: 18.947.498
