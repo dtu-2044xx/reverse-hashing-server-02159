@@ -150,6 +150,83 @@ At first urgency was used to divide the requests in a specific pool, but after r
 ## Conclusion
 In conclusion the thread pool experiments seems to indicate that it is slower to utilize pools to work on multiple requests, rather than just using all possible threads on bruteforcing a single request. I.e. it seems to be faster to only work on one request at a time, rather than one multiple. The reason seems that a lot of time is used on handling the concurrency of the pools, i.e. locking and unlocking mutexes and waiting for signals. Some time also has to be used on pushing and popping onto the different queues, which in my implmentation also invovles allocating and freeing memory on the heap. While improvements could still have been made, such as allowing the event handler to push to a busy pool's queue, it did not seem worth it to implement it since other experiments seemed more viable to be a part of the final solution.
 
+# Experiment 5 and 7 - Split request into threads
+
+## Definition and Motivation
+
+In the milestone implementation, every time a request is received, a new thread solving this request is created with no upper limit for the amount of threads at existing at a certain time. This is done regardless of the priority of the request, despite the fact that we already have priority queue meant to sort the requests, which currently is not getting used. Since each new request simply gets a new thread, there could be hundreds of requests running simultaneously providing no control over which requests gets prioritized by the scheduler. It will probably also be switching between the threads/requests without necessarily finishing any of them, getting a high score for all the requests instead of focusing on one.
+To solve these problems, an alternative solution is to put every new request into the already implemented priority queue and split the most important request into several sub-requests - by splitting up the search interval - and creating multiple threads to solve this one request. This means that only one request is being worked on at any given time. This should be beneficial, since it does not help to have two requests almost solved; it would be better to have solved one already and be working on the second one. Furthermore, the most important request will be getting solved first. A request will never be put back into the priority queue, so if a new, more important request is received, the current will not be put on hold until that one is done.
+
+In short, the new implementation takes advantage of the already implemented priority queue to solve the most important request first and only solves one request at a time, by splitting a request up into smaller intervals and solving each interval concurrently.
+
+## Setup
+
+A lot of the structure is the same for Experiment 5 and Experiment 7, so it will be introduced first. Afterwards, the differences between the two experiments are explained.
+
+### Basic structure
+
+Instead of creating a new thread for each received request, there will be a constant amount of threads working on a single request concurrently. This is achieved by having several threads running the brute-force algorithm on different intervals and one thread managing the threads doing the actual brute-force. The threads running the brute-force algorithm will be called *solver threads* and the one thread managing these *solver threads* will be called the *solve coordinator*. The *solve coordinator* should get the most important request from the priority queue, which now stores all received, unsolved requests - with the most important first. The interval of the received request is split up into sub-intervals and each sub-interval is passed to a *solver thread*. This is done by having a struct for each thread, which the *solve coordinator* have saved in an array. These structs are used for communication between a *solver thread* and the *solve coordinator*. In addition to the interval, the *solve coordinator* adds the hash they are searching for into each struct, whereafter the *solve coordinator* will wait until the answer has been found. All the *solver threads* have access to some shared variables like *answer* and *answerNotFound* through pointers in their struct. The *solver thread* finding the answer to the request, will set the variable *answerNotFound* to false and save the answer in the variable *answer* and then wake up the *solve coordinator*. The *solve coordinator* will then see that *answerNotFound* is false, and will therefore get the answer and send it. The *solve coordinator* will then try to get a new request from the priority queue. If the priority queue was not empty, it will change the structs so they fit the new request, whereafter the *solver threads* can solve this request. If it was empty, the *solve coordinator* will terminate, getting created again if a new request is received and a *solve coordinator* does not exists already.
+
+### Experiment 5
+
+In Experiment 5, the *solve coordinator* will create *solver threads* for a request and then cancel them again, once the answer has been found. This means that when solving a request, the *solve coordinator* will create a struct and then create a *solver thread* getting this created struct. When the *solve coordinator* wakes up after the answer to the request has been found, it will cancel all *solver threads* and then try to get a new request from the priority queue. If this succeeds, it will modify the structs and new *solver threads*. This means that when when a *solver thread* is created, it can immediately begin searching in its interval, since its struct will have been modified prior to its creation. When a thread is done with its sub-interval it can go to sleep forever, since it will be cancelled once the answer has been found. Although it is not optimal, that the *solve coordinator* will have to create the threads for request, it facilitates the concurrency, since there are times when only the *solve coordinator* is alive.
+
+All the *solver threads* use a brute-force algorithm, which includes a for loop for going through the interval. During the original implementation of this experiment, each *solver thread* checking whether or not the answer had been found after each iteration in the for loop seemed like a waste of time, as the *solve coordinator* would cancel all the *solver threads* when the result was found. This is not the case, however, which will be shown later in the section with the results. This is probably because there are more threads than processors, so when the answer is found, although the *solve coordinator* is woken up, it might not be scheduled until later, in which time the other solver-threads are running unnecessarily. If they were to check after each iteration, they would all quickly realize that the answer had already been found and they would all go to sleep waiting to be cancelled. This would free up the processors, meaning that the *solve coordinator* would get scheduled immediately. Originally, there was not meant to be running more threads than the amount of processors, but this was changed since some threads can be sleeping would then would effectively be wasting a processor. Furthermore, the processors could be used for another process simultaneously, so this did not seem like a good thing to rely on/optimize towards. It seems better that there are plenty of *solver threads*, and then the scheduler can freely choose between them.
+
+The version without the check in each iteration of the brute-force algorithm of whether or not another thread has found the answer has been kept and will be referred to as Experiment 5a and the one with the check will be referred to as Experiment 5b. Since Experiment 5b only has a few more characters then Experiment 5a, corresponding to a single conjunction with a dereferenced pointer it has not been given a new experiment number, and it seemed interesting to compare these, which is why Experiment 5a was kept.
+
+### Experiment 7
+
+Experiment 7 is pretty similar to Experiment 5, but it does not cancel each thread after each request. Instead, the *solver threads* will be running in a while true loop with a wait-statement it the top. When a *solver thread* has searched through its interval or if the request has already been solved, it will utilize this wait operation and otherwise it will run its for loop searching for the answer in its interval. This means that the *solve coordinator* does not need to create and cancel all the *solver threads* for each request, but can simply wake them up instead. If they are already searching through an interval when a new request is starting, they will be told to start over.
+
+### Amount of *solver threads*
+
+The question then is, what the optimal amount of solver threads is. More solver threads would mean smaller intervals that need to be brute-forced for each concurrent solver-thread, but there is also some overhead in creating the threads. Especially in Experiment 5 since all the threads are created and cancelled for each request. Many threads can also not run simultaneously, because of hardware limitations, and creating a lot of threads where only a few can run concurrently is a waste.
+
+## Results
+
+All values except star values have been run on the Vagrant VirtualBox. The star values are the results on the VM. The VirtualBox has been using 4 processors.
+
+The following table shows the average score for 100 requests depending on the amount of threads created. The best score for each experiment is in bold. Experiment 3 is shown for comparison, and the score of the milestone run on the same hardware, is 4,630,367.
+
+| Amount of solver threads | Experiment 3  | Experiment 5a           | Experiment 5b         | Experiment 7  |
+| ------------------------ | ------------- | ----------------------- | --------------------- | ------------- |
+| 1                        | 79,095,705    | 87,813,296              | 87,722,522            | 88,491,355    |
+| 2                        | 25,385,940    | 27,438,665              | 24,024,840            | 24,411,964    |
+| 4                        | **2,437,297** | **26,427,008**          | **1,636,173**         | **2,463,415** |
+| 8                        | 2,460,375     | 37,629,872              | 2,908,822             | 3,890,405     |
+| 16                       | 2,919,178     | 38,783,053              | 3,595,879             | 2,520,739     |
+| 24                       | 3,113,130     | 38,054,583/129,185,503* | 4,325,706/27,505,851* | 2,630,412     |
+| 32                       | 3,555,118     | 37,260,787              | 14,415,404            | 3,651,868     |
+
+\* Score on the VM. Due to time constraints, Experiment 7 has not been run on the VM.
+
+The results in the table mostly make sense. Experiment 5b gets faster when increasing the amount of threads until a certain point. This is reasonable, since it has to create and cancel the amount of threads for each request, so it makes sense that more threads will make it faster when utilizing more processors, until the amount gets so large where it simply just adds overhead for creating and cancelling the threads. Comparing this to Experiment 7, where the threads are not created and cancelled for each request, the score also does not get much higher when increasing the amount of threads, since there is not the same overhead, but also no increase since there are still more threads than processors. Considering how Experiment 5a and Experiment 5b are identical except that Experiment 5b has an extra check in each iteration of the brute-force algorithm, it would have sense that Experiment 5a was a bit faster than Experiment 5b for a single thread, however, which is not the case.
+
+The following graph shows the data from the table above. Experiment 3 is red, Experiment 5a is brown, Experiment 5b is blue and Experiment 7 is green. The milestone is black, and cannot change the amount of solver-threads it creates, so it is simply a horizontal line.
+
+![](img\general.png)
+
+The following graph shows the data from the table above, but only showing the interval with the lowest scores. The colors are the same as for the graph above, but Experiment 5a cannot be seen, as no part of its graph is in this interval.
+
+![](img\zoom.png)
+
+
+As the table and the first graph shows, Experiment 5a is slower than our current solution, Experiment 3. It is even slower than the milestone. Experiment 5b and Experiment 7 could, however, have potential for being faster than Experiment 3. This is not the case, however, when finding the average score of 1000 requests instead of 100, which can be seen in the following table. The test has only been run for 4 threads, since this was the fastest for all the experiments.
+
+|                   | Milestone  | Experiment 3 | Experiment 5a | Experiment 5b | Experiment 7 |
+| ----------------- | ---------- | ------------ | ------------- | ------------- | ------------ |
+| **Average score** | 11,931,975 | 7,610,410    | 245,795,619   | 9,100,102     | 8,651,707    |
+| **Speedup\***     | 1          | 1.568        | 0.049         | 1.311         | 1.379        |
+
+\* Speedup compared to milestone.
+
+Since optimizations are done towards solving 1000 requests and not 100 requests, neither Experiment 5a, Experiment 5b or Experiment 7 will be included in the final version, since Experiment 3 has the largest speedup.
+
+## Conclusion
+
+Experiment 5a was slower than the milestone and Experiment 5b and Experiment 7 were faster than the milestone. When comparing Experiment 5b and Experiment 7 to the currently fastest implementation (Experiment 3), Experiment 5b was faster. This was only case, however, when solving 100 requests and not when solving 1000 requests. Since optimizations are done to improve the time it takes to solve 1000 requests, this means that neither Experiment 5a, Experiment 5b or Experiment 7, will be part of the final version.
+
 # Final 
 
 ## Motivation
