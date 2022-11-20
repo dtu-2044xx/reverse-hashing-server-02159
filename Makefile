@@ -53,9 +53,11 @@ obj/Experiment_5_Split_request_into_threads.o: src/Experiment5/Split_request_int
 
 obj/Experiment8_hash-table.o: src/Experiment8/hash-table.c src/Experiment8/hash-table.h
 	gcc -c src/Experiment8/hash-table.c -o $@
-obj/final.o: src/final/final.c src/final/final.h
-	gcc -c src/final/final.c -o $@
-obj/bruteforceFinal.o: src/Final/bruteforceFinal.c src/final/bruteforceFinal.h
+
+obj/final.o: src/Final/final.c src/Final/final.h
+	gcc -c src/Final/final.c -o $@
+
+obj/bruteforceFinal.o: src/Final/bruteforceFinal.c src/Final/bruteforceFinal.h
 	gcc -c src/Final/bruteforceFinal.c -o $@
 
 
