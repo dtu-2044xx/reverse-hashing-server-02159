@@ -1,17 +1,22 @@
 # General structure of our project
-We have split our project into smaller tasks. The milestone implementation waas done by splitting the design and implementation among the group. 
-## tcp-connection 
-    Tasked with handling communication, functions for recieving and sending information can be found here.
-## bruteforce
-    Functions for solving a reverse-SHA task. 
-## event-handler
-    Handles inner communication such as taking items from qeue, splitting into smaller tasks, ect.
-## priority.queue & fifo-queue
-    Queues for tasks currently not assigned by event-handler
-## parse-request
-    Handles the preproccess of network packages into a struct used in the rest of our server
-## solutions
-    Hold already solved solutions and lookup function to search this list.
+## Folders and files
+We have split our project into smaller tasks. The milestone implementation was done by splitting the design and implementation among the group. All of our source code is in the folder `/src` and each major component got their own `*c` and `*h` file in order to make sure that e.g. changing something in our TCP socket related code, did not affect our bruteforce algorithm. This also allowed us to get our `Makefile` to compile object files for each component.  Which means that if we change something in one file, only that file needs to be recompiled and then linked with the already exsisting object files for the other components. All object files are stored in `/obj`.
+Our experiments got their own folder, with a source code file containing the necesary code for the experiment. In the `messages.h` we've defined some constants for changing what code should be compiled. One of them is the `EXPERIMENT` constant that determines which experiment is compiled. 1 is experiment 1, 2 is experiment 2 and so on. 0 is our milestone and 99 is our final solution. In `event-handler.c` the chosen experiment source code is included.
+## Major components
+### tcp-connection 
+Tasked with handling communication via TCP sockets. All functions related to recieving and sending information between the server and client can be found here.
+### parse-request
+Takes the raw data from the client and parses it into a struct that the rest of our program works with.
+### solutions
+Saves already solved solutions in a list and gives a lookup function to search within said list.
+### priority.queue & fifo-queue
+Queues for tasks currently not assigned by event-handler
+### bruteforce
+Contains the bruteforce algorithm. It contains three different versions, depending on what experiment is being ran. The actual bruteforce part is the same for all of them, trying every possible answer until the right one is found.
+### event-handler
+Handles parsed requests. It takes request from our priority queue and makes sure it is bruteforced. How it does this is different depending of what version is running.
+### Working process
+We've used GitLab for both version control and project management. By using GitLab issues we could see what we wanted to work on, and who was working on what. We created a branch for each experiment so that we had our own code environment to work within.
 
 # Milestone
 Before the experiments began, we benchmarked our milestone on the OS-challenge server.
