@@ -5,12 +5,17 @@ Our experiments got their own folder, with a source code file containing the nec
 ## Major components
 ### tcp-connection 
 Tasked with handling communication via TCP sockets. All functions related to recieving and sending information between the server and client can be found here.
+
 ### parse-request
-Takes the raw data from the client and parses it into a struct that the rest of our program works with.
+
+Takes the raw data from the client and parses it into a struct that the rest of our program works with. Calculates an urgency for the request by dividing its interval with its priority. This means that the lowest urgencies are most important, and this was introduced in case two requests would have intervals of different size but same priority. 
+
 ### solutions
 Saves already solved solutions in a list and gives a lookup function to search within said list.
-### priority.queue & fifo-queue
-Queues for tasks currently not assigned by event-handler
+
+### priority-queue
+
+Used to store received requests that are not getting solved yet. Implemented using a linked list, inserting elements after urgency, as explained above in *parse-request*.
 ### bruteforce
 Contains the bruteforce algorithm. It contains three different versions, depending on what experiment is being ran. The actual bruteforce part is the same for all of them, trying every possible answer until the right one is found.
 ### event-handler
@@ -174,7 +179,7 @@ These are results are quite interesting. With no urgency check, which means that
 ## Conclusion
 In conclusion the thread pool experiments seems to indicate that it is slower to utilize pools to work on multiple requests, rather than just using all possible threads on bruteforcing a single request. I.e. it seems to be faster to only work on one request at a time, rather than one multiple. The reason seems that a lot of time is used on handling the concurrency of the pools, i.e. locking and unlocking mutexes and waiting for signals. Some time also has to be used on pushing and popping onto the different queues, which in my implmentation also invovles allocating and freeing memory on the heap. While improvements could still have been made, such as allowing the event handler to push to a busy pool's queue, it did not seem worth it to implement it since other experiments seemed more viable to be a part of the final solution.
 
-# Experiment 5 and 7 - Split request into threads
+# Experiment 5 and 7 - Split request into threads - s204484
 
 ## Definition and Motivation
 
@@ -249,7 +254,7 @@ Since optimizations are done towards solving 1000 requests and not 100 requests,
 
 ## Conclusion
 
-Experiment 5a was slower than the milestone and Experiment 5b and Experiment 7 were faster than the milestone. When comparing Experiment 5b and Experiment 7 to the currently fastest implementation (Experiment 3), Experiment 5b was faster. This was only case, however, when solving 100 requests and not when solving 1000 requests. Since optimizations are done to improve the time it takes to solve 1000 requests, this means that neither Experiment 5a, Experiment 5b or Experiment 7, will be part of the final version.
+Experiment 5a was slower than the milestone and Experiment 5b and Experiment 7 were faster than the milestone. When comparing Experiment 5b and Experiment 7 to the currently fastest implementation (Experiment 3), Experiment 5b was faster. This was only case, however, when solving 100 requests and not when solving 1000 requests. Since optimizations are done to improve the time it takes to solve 1000 requests, it means that neither Experiment 5a, Experiment 5b or Experiment 7 will be part of the final version.
 
 # Final 
 
