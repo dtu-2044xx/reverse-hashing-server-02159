@@ -8,6 +8,7 @@
 #include "../event-handler.h"
 #include "../solutions.h"
 #include "../tcp-connection.h"
+#include "../Experiment8/hash-table.h"
 
 pthread_mutex_t worker_busy_mutex[MAXTHREADS]=PTHREAD_MUTEX_INITIALIZER; //Mutex for each worker, to guard the node that is worked on.
 struct lookupResult result; //struct to hold already found solutions.
@@ -144,9 +145,11 @@ void solveSHA(){
         if (node == NULL){
              printf("Node is NULL.\n");
         } else {
-            result=lookup(node->hash); //look for previous solution
-            if (result.exists){ //see if we know the solution
-                send_response(result.value,node->socket); //if we know solution, send response
+                hashLookup result2;
+            
+                result2=hash_table_lookup(node->hash); //look for previous solution
+            if (result2.exists){ //see if we know the solution
+                send_response(result2.value,node->socket); //if we know solution, send response
             } else{
                     solveSHAMultithreadedSmallPackets(node); //call solve with small packets       
             }
