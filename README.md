@@ -123,7 +123,7 @@ In the function `solveSHAMultithreadedSmallPackets()` the while loop was running
 ## Results
 DTU server results:16680477,17184708,16348012
 
-| Git hash                                 | Score       | % reduction compared to Eksperiment 1 |
+| Git hash                                 | Score       | % reduction compared to Experiment 1 |
 | ---------------------------------------- | ----------- | ------------------------------------- |
 | 6e87a31e38c4cb67cf52fbf0d0522f0a9daac6fa | 16680477    |   10.42 %                             |
 | ---------------------------------------- | ----------- | ------------------------------------- |
@@ -303,7 +303,7 @@ It is improved by removing inner memcpy and instead using a void pointer. The me
 
 ## Result
 
-| Git hash                                 | Score       | % reduction compared to Eksperiment 3 |
+| Git hash                                 | Score       | % reduction compared to Experiment 3 |
 | ---------------------------------------- | ----------- | ------------------------------------- |
 | c0ea38dec45d2dcf09c5773e12a18af91f8539f9 | 15278678    |   8.72 %                              |
 
