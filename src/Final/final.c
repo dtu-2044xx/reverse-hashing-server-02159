@@ -20,6 +20,7 @@ int node_size=sizeof(struct node);
 int sha_threads_awailable; //tracks how many threads are ready for a new task
 int worker_busy[MAXTHREADS]; //Ararys for multithreading
 struct node node_array[MAXTHREADS]; //a node for each worker
+int updated[MAXTHREADS];
 pthread_mutex_t solution_found_mutex=PTHREAD_MUTEX_INITIALIZER;//mutex to guard the solved flag
 sem_t awailable_threads; //counter for # of threads ready for new job
 
@@ -35,6 +36,10 @@ void solveSHAMultithreadedSmallPackets(struct node* node){
     solution_found[index_sha]=1; //set flag to 1, no solution found.
     node->index_for_sha=index_sha;    //assign the index to the workers
     uint64_t current=node->start;    //set the current position as the start of interval
+    for (int j=0;j<MAXTHREADS;j++){ //marks all workers as not having the newest node
+            updated[j]=1;
+                    
+        }
     while(solution_found[index_sha]==1){
         if ( current>=node->end){  //Check if we have added all intervals to threads
             solution_found[index_sha]==0;
@@ -42,12 +47,17 @@ void solveSHAMultithreadedSmallPackets(struct node* node){
         }
         sem_wait(&awailable_threads); //locking if no threads are awailable
         sem_post(&awailable_threads);         //put the semiphore back, so a thread can take it.
+        
         for (int i =0; i<MAXTHREADS;i++ ){  //Iterate through all threads
             //Check if thread is ready
             if  (worker_busy[i]==0){
                 //Set node in array to the next interval to search
                 //memcpy(node_array[i],node*, node_size);
-                node_array[i]=*node; //make a copy 
+                if (updated[i]){ //check if a node have the newest node, if not, we copy it.
+                    memcpy(&node_array[i],node,sizeof(struct node));
+                  //  node_array[i]=*node; //make a copy 
+                    updated[i]=0;
+                }
                 node_array[i].start=current; //set interval for worker to search
                 node_array[i].end=current+SEARCH_INTERVAL; //set end of interval
                 current=current+SEARCH_INTERVAL; //increment search interval for next worker
@@ -102,6 +112,7 @@ void initialize_threads() {
     sem_init(&awailable_threads,0,0);
     for (int i =0; i<MAXTHREADS; i++){
         worker_busy[i]=0; //set all workers as awaiable
+        updated[i]=0;
     }
     makeworkers();
     printf("workers initialized \n");

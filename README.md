@@ -54,10 +54,10 @@ We want to test if running each request on all threads, and only running the nex
 The queue will also be utilized and will order the requests by priority.
 
 ## Setup
-We create a thread pool of size `#MAXTHREADS` (found in messages.h). While there are requests in the queue, we remove the highest priority request, split it into chunks of size `#SEARCH_INTERVAL` and give them to workers. the event-handler (main thread) and workers communicate with flags to show if they are ready for a new . Critical parts are protected by semaphores. When a solution is found or we get to the end of the interval, the main thread stops working on the current request, and fetches the next request from the queue. Workers currently working are not halted but continue the current search.
+We create a thread pool of size `#MAXTHREADS` (found in messages.h). While there are requests in the queue, we remove the highest priority request, split it into chunks of size `#SEARCH_INTERVAL` and give them to workers. Workers communicate with the event-handler (main thread) using flags to show if they are ready for a new task. Critical parts are protected by semaphores. When a solution is found or we get to the end of the interval, the main thread stops working on the current request, and fetches the next request from the queue. Workers currently working are not halted but continue the current search. 
 
 ## Result
-This experiment was runned once on the continuous feedback VM, and the result was:
+This experiment was runned on the continuous feedback VM, and the result was:
 
 | Git hash                                 | Score       | % reduction compared to milestone |
 | ---------------------------------------- | ----------- | --------------------------------- |
@@ -74,18 +74,18 @@ Average reduction: (1-(18.621.089/49.250.600)) *100%= 62.19%
 
 ## Conclusion
 We get a significant speedup compared to the milestone. This is due to the fact, that we utilize all the processing power of the system from request one, compared to the milestone which only use one thread per request. 
-A side effect of our queue used in this solution is the stalling of low priority requests if the queue keeps getting high priority requests. 
+A side effect of our queue used in this solution is the stalling of low priority requests if the queue keeps getting high priority requests as the high priority requests are pushed to the front of the queue.
 
 
-# Experiment 2, Mutex vs semaphores -Harald (S204436)
+# Experiment 2, Mutex vs semaphores  (S204436)
 ## Motivation
 In the previous experiment we almost exclusively use semaphores to control critical regions. Experiment 2 tests if we can get a speedup by changing semaphores to mutexes, wherever possible.
 
 # Setup
 In the eventhandler, we change all semaphores controlling worker threads to mutexes. 
-If we assume the average request result is found around 15.000.000 and each request solves 25.000 solutions, we can calculate the total use of semaphores as:
+If we assume the average request result is found around 15.000.000 and each task handed to a worker solves 25.000 solutions, we can calculate the total use of semaphores as:
 
-1000 requests*15.000.000 solves/requests* (1/25.000)  semaphores/solves  = 600.000 semaphores
+1000 requests*15.000.000 solves/requests* (1/25.000)  tasks/solves* 1(lock-unlock semaphores)/tast  = 600.000 (lock-unlock semaphores)
 
 This is a minor experiment and is tested locally on my pc and compared to experiment 1.
 ### local specs 
@@ -107,7 +107,7 @@ Individual results fluctiate a bit, and 10+ test are run and an average is calcu
 The fluctuations are most likely due to other processes running in the background. 
 The experiment run locally show a minor speed increase and we expect this would also be shown if copied to the DTU-server. 
 
-# Experiment 3, Busy waiting’s influence on performance -Harald (S204436)
+# Experiment 3, Busy waiting’s influence on performance (S204436)
 ## Motivation
 In our Experiment 1&2 the event-handler looks for workers, that are ready for a new task. 
 As there are no way of knowing if any are available, the event-handler is busy waiting, which slow down the program.
