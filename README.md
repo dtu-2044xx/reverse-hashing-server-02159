@@ -49,20 +49,32 @@ Average : 49.250.600
 
 # Experiment 1 - Splitting each task into small bits, solving one SHA at a time (S204436)
 ## Motivation
-The milestone solves the multithreading by creating a new thread for each new task. These are not prioritized in any way and only we only utilize the number of threads equal to the amount of tasks.
-We want to test if running each task on all threads, and only running the next task when the first one is done will improve the overall performance of the system. We expect this will improve the time per task when there are few tasks in the queue. 
-The queue will also be utilized and will order the tasks by priority.
+The milestone solves the multithreading by creating a new thread for each new request. These are not prioritized in any way and we only utilize the number of threads equal to the amount of requests.
+We want to test if running each request on all threads, and only running the next request when the first one is done will improve the overall performance of the system. We expect this will improve the time per request when there are few requests in the queue. 
+The queue will also be utilized and will order the requests by priority.
 
 ## Setup
-We create a thread pool of size `#MAXTHREADS` (found in messages.h). While there are tasks in the queue, we remove the highest priority task, split it into chunks of size `#SEARCH_INTERVAL` and give them to workers. the event-handler (main thread) and workers communicate with flags to show if they are ready for a new task. Critical parts are protected by semaphores. When a solution is found or we get to the end of the interval, the main thread stops working on the current task, and fetches the next task from the queue. Workers currently working are not halted but continue the current search.
+We create a thread pool of size `#MAXTHREADS` (found in messages.h). While there are requests in the queue, we remove the highest priority request, split it into chunks of size `#SEARCH_INTERVAL` and give them to workers. the event-handler (main thread) and workers communicate with flags to show if they are ready for a new . Critical parts are protected by semaphores. When a solution is found or we get to the end of the interval, the main thread stops working on the current task, and fetches the next task from the queue. Workers currently working are not halted but continue the current search.
 
 ## Result
-DTU result’s: 18.390.134,19.332.084,18.465.572,18.296.565
+This experiment was runned once on the continuous feedback VM, and the result was:
+
+| Git hash                                 | Score       | % reduction compared to milestone |
+| ---------------------------------------- | ----------- | --------------------------------- |
+| 36b552efacdb2be9d814d927028803602e4e5d2c | 18.390.134  |   62.66 %                         |
+| ---------------------------------------- | ----------- | --------------------------------- |
+| e6f02935c5394dbf0a5bf7ae662b7ae0b5d712c4 | 19.332.084  |   60.75 %                         |
+| ---------------------------------------- | ----------- | --------------------------------- |
+| a25063445783061980db46dfd684b61825a14873 | 18.465.572  |   62.51 %                         |
+| ---------------------------------------- | ----------- | --------------------------------- |
+| a66650e908af12d237e635abdf39dc65155d6b63 | 18.296.565  |   62.85 %                         |
+
+
 DTU average: 18.621.089 
 Reduction: (1-(18.621.089/49.250.600)) *100%= 62.19% 
 
 ## Conclusion
-We get a significant speedup compared to the milestone. This is most likely due to the fact, that we utilize all the processing power of the system from task one, compared to the milestone which only use one thread per task. 
+We get a significant speedup compared to the milestone. This is most likely due to the fact, that we utilize all the processing power of the system from request one, compared to the milestone which only use one thread per task. 
 A side effect of our queue used in this solution is the stalling of low priority tasks if the queue keeps getting high priority tasks. 
 
 
@@ -110,6 +122,16 @@ In the function `solveSHAMultithreadedSmallPackets()` the while loop was running
 
 ## Results
 DTU server results:16680477,17184708,16348012
+
+| Git hash                                 | Score       | % reduction compared to Experiment 1 |
+| ---------------------------------------- | ----------- | ------------------------------------- |
+| 6e87a31e38c4cb67cf52fbf0d0522f0a9daac6fa | 16680477    |   10.42 %                             |
+| ---------------------------------------- | ----------- | ------------------------------------- |
+| 37f568e44be6fe8d4fbcae01f31c75f66a84fe31 | 17184708    |   7.71  %                             |
+| ---------------------------------------- | ----------- | ------------------------------------- |
+| 9af7cc7526c46e71ad96a109f71f67e2c58f4347 | 16348012    |   12,21 %                             |
+| ---------------------------------------- | ----------- | ------------------------------------- |
+
 Average: 16737732
 Reduction: (1-(16.737.732/18.621.089) *100%=10.1 %
 
@@ -274,5 +296,16 @@ Experiment 5a was slower than the milestone and Experiment 5b and Experiment 7 w
 ## Motivation
 From all our experiments, we want to implement the best performing server possible. 
 ## Setup
-We found that experiment3 gave us the best baseline for the final implementation.
-We also 
+Experiment3 gave us the best baseline for the final implementation although experiment 5 were faster for the milestone. 
+
+The final solution also uses an improved bruteforce found in the final folder as bruteforceFinal.c
+It is improved by removing inner memcpy and instead using a void pointer. The memcmp used for checking the hash, is only run after the first three parts of the hash, have been checked individually, also reducing the runtime.
+
+## Result
+
+| Git hash                                 | Score       | % reduction compared to Experiment 3 |
+| ---------------------------------------- | ----------- | ------------------------------------- |
+| c0ea38dec45d2dcf09c5773e12a18af91f8539f9 | 15278678    |   8.72 %                              |
+
+## Conclusion
+We found that splitting each task in smaller bits and solving each tasks in turn, gave the best runtime. Both Experiment 3 and 7 used this solution and has close runtimes
