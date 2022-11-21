@@ -31,6 +31,7 @@ in our benchmark, we have implemented the following
  - A simple multithreading, where each SHA is proccessed on it's own thread.
 
 Our results on the DTU server was 
+
 | Git hash                                 | Score    |
 | ---------------------------------------- | -------- |
 | 9303c4d7352d8b2e3b984005383600f6c609d55f | 46912712 |
@@ -43,7 +44,8 @@ Our results on the DTU server was
 | 582e0c58789771ef6d543a6a8828609bda25ed63 | 49429497 |
 | 582e0c58789771ef6d543a6a8828609bda25ed63 | 47067762 |
 | 582e0c58789771ef6d543a6a8828609bda25ed63 | 49350624 |
-average : 49.250.600
+
+Average : 49.250.600
 
 # Experiment 1 - Splitting each task into small bits, solving one SHA at a time (S204436)
 ## Motivation
