@@ -51,12 +51,9 @@ void solveSHAMultithreadedSmallPackets(struct node* node){
         for (int i =0; i<MAXTHREADS;i++ ){  //Iterate through all threads
             //Check if thread is ready
             if  (worker_busy[i]==0){
-                //Set node in array to the next interval to search
-                //memcpy(node_array[i],node*, node_size);
                 if (updated[i]){ //check if a node have the newest node, if not, we copy it.
-                    memcpy(&node_array[i],node,sizeof(struct node));
-                  //  node_array[i]=*node; //make a copy 
-                    updated[i]=0;
+                    memcpy(&node_array[i],node,sizeof(struct node)); //copy newest node
+                    updated[i]=0; //mark worker have newest copy of node
                 }
                 node_array[i].start=current; //set interval for worker to search
                 node_array[i].end=current+SEARCH_INTERVAL; //set end of interval
