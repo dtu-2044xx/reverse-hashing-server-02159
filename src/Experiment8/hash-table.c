@@ -4,6 +4,7 @@
 hash_solution * hash_table[TABLE_SIZE];
 bool initialized = false;
 
+// Hashes the input into an index of the Hash Table array
 unsigned int hash(uint8_t *hash_value) {
 	uint64_t value = 0;
 	for (int i=0; i<8; i++){
@@ -13,12 +14,14 @@ unsigned int hash(uint8_t *hash_value) {
 	return value % TABLE_SIZE;
 }
 
+// Initialize the Hash Table with NULL values
 void init_hash_table() {
 	for (int i=0; i < TABLE_SIZE; i++) {
 		hash_table[i] = NULL;
 	}
 }
 
+// Inserts a hash_solution struct into the Hash Table
 bool hash_table_insert(hash_solution *h) {
 	if (h == NULL) return false;
 	int index = hash(h->hash_value);
@@ -27,6 +30,7 @@ bool hash_table_insert(hash_solution *h) {
 	return true;
 }
 
+// Seaches the Hash Table for the given input and returns a struct with a bool and the solution to the hash if found
 hashLookup hash_table_lookup (uint8_t *hash_value) {
 	int index = hash(hash_value);
 	hash_solution *tmp = hash_table[index];
@@ -46,7 +50,7 @@ hashLookup hash_table_lookup (uint8_t *hash_value) {
 	return answer;
 }
 
-
+// The received hash and solution is put into a hash_solution struct and then put into the Hash Table
 void pushToHashTable(uint8_t hashIn[SHA256_DIGEST_LENGTH], uint64_t value){
 	if(!initialized){
 		init_hash_table();
@@ -63,6 +67,7 @@ void pushToHashTable(uint8_t hashIn[SHA256_DIGEST_LENGTH], uint64_t value){
 	//print_table();
 }
 
+// Prints the Hash Table
 void print_table() {
 	printf("Start\n");
 	for (int i=0; i < TABLE_SIZE; i++) {
@@ -88,53 +93,4 @@ void print_table() {
 	}
 	printf("End\n");
 }
-
-
-/*
-int main() {
-	
-	test((uint8_t []) {'a','b','c','d','A','B','C','D'}, 6);
-	test((uint8_t []) {'1','2','3','4','5','6','7','8'}, 1);
-	test((uint8_t []) {'D','d','D','d','A','B','C','D'}, 4);
-
-
-	
-	pushTest((uint8_t []) {'a','b','c','d','A','B','C','D'}, 6);
-	pushTest((uint8_t []) {'1','2','3','4','5','6','7','8'}, 1);
-	pushTest((uint8_t []) {'D','d','D','d','A','B','C','D'}, 4);
-
-	
-	//print_table();
-
-	
-	init_hash_table();
-	print_table();
-
-	hash_solution sol1 = {.hash_value = {'1','2','3','4','5','6','7','8'}, .solution=15};
-	hash_solution sol2 = {.hash_value = {'a','b','c','d','e','f','g','i'}, .solution=30};
-	hash_solution sol3 = {.hash_value = {'g','b','g','a','a','b','u','o'}, .solution=100};
-	hash_solution sol4 = {.hash_value = {'h','h','h','a','b','f','n','m'}, .solution=599};
-
-	hash_solution ole = {.hash_value = {'g','p','g','g','g','g','g','g'}, .solution=34};
-
-	
-	hash_table_insert(&sol2);
-	hash_table_insert(&sol3);
-	hash_table_insert(&sol1);
-	printf("hello\n");
-	pushSolution2();
-	printf("4\n");
-	hash_table_insert(&ole);
-	hash_table_insert(&sol4);
-	print_table();
-
-	
-	uint8_t test[SHA256_DIGEST_LENGTH] = {'1','2','3','4','5','6','7','8'};
-	hash_solution *tmp = hash_table_lookup(test);
-	printf("%llu", tmp->solution);
-	
-	
-	return 0;
-}
-*/
 
