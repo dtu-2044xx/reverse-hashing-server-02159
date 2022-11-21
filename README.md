@@ -47,14 +47,14 @@ Our results on the DTU server was
 
 Average : 49.250.600
 
-# Experiment 1 - Splitting each task into small bits, solving one SHA at a time (S204436)
+# Experiment 1 - Splitting each request into small bits, solving one SHA at a time (S204436)
 ## Motivation
 The milestone solves the multithreading by creating a new thread for each new request. These are not prioritized in any way and we only utilize the number of threads equal to the amount of requests.
 We want to test if running each request on all threads, and only running the next request when the first one is done will improve the overall performance of the system. We expect this will improve the time per request when there are few requests in the queue. 
 The queue will also be utilized and will order the requests by priority.
 
 ## Setup
-We create a thread pool of size `#MAXTHREADS` (found in messages.h). While there are requests in the queue, we remove the highest priority request, split it into chunks of size `#SEARCH_INTERVAL` and give them to workers. the event-handler (main thread) and workers communicate with flags to show if they are ready for a new . Critical parts are protected by semaphores. When a solution is found or we get to the end of the interval, the main thread stops working on the current task, and fetches the next task from the queue. Workers currently working are not halted but continue the current search.
+We create a thread pool of size `#MAXTHREADS` (found in messages.h). While there are requests in the queue, we remove the highest priority request, split it into chunks of size `#SEARCH_INTERVAL` and give them to workers. the event-handler (main thread) and workers communicate with flags to show if they are ready for a new . Critical parts are protected by semaphores. When a solution is found or we get to the end of the interval, the main thread stops working on the current request, and fetches the next request from the queue. Workers currently working are not halted but continue the current search.
 
 ## Result
 This experiment was runned once on the continuous feedback VM, and the result was:
@@ -69,13 +69,12 @@ This experiment was runned once on the continuous feedback VM, and the result wa
 | ---------------------------------------- | ----------- | --------------------------------- |
 | a66650e908af12d237e635abdf39dc65155d6b63 | 18.296.565  |   62.85 %                         |
 
-
-DTU average: 18.621.089 
-Reduction: (1-(18.621.089/49.250.600)) *100%= 62.19% 
+Average: 18.621.089 
+Average reduction: (1-(18.621.089/49.250.600)) *100%= 62.19% 
 
 ## Conclusion
-We get a significant speedup compared to the milestone. This is most likely due to the fact, that we utilize all the processing power of the system from request one, compared to the milestone which only use one thread per task. 
-A side effect of our queue used in this solution is the stalling of low priority tasks if the queue keeps getting high priority tasks. 
+We get a significant speedup compared to the milestone. This is due to the fact, that we utilize all the processing power of the system from request one, compared to the milestone which only use one thread per request. 
+A side effect of our queue used in this solution is the stalling of low priority requests if the queue keeps getting high priority requests. 
 
 
 # Experiment 2, Mutex vs semaphores -Harald (S204436)
@@ -84,9 +83,9 @@ In the previous experiment we almost exclusively use semaphores to control criti
 
 # Setup
 In the eventhandler, we change all semaphores controlling worker threads to mutexes. 
-If we assume the average task result is found around 15.000.000 and each task solves 25.000 solutions, we can calculate the total use of semaphores as:
+If we assume the average request result is found around 15.000.000 and each request solves 25.000 solutions, we can calculate the total use of semaphores as:
 
-1000 tasks*15.000.000 solves/task* (1/25.000)  semaphores/solves  = 600.000 semaphores
+1000 requests*15.000.000 solves/requests* (1/25.000)  semaphores/solves  = 600.000 semaphores
 
 This is a minor experiment and is tested locally on my pc and compared to experiment 1.
 ### local specs 
@@ -308,4 +307,4 @@ It is improved by removing inner memcpy and instead using a void pointer. The me
 | c0ea38dec45d2dcf09c5773e12a18af91f8539f9 | 15278678    |   8.72 %                              |
 
 ## Conclusion
-We found that splitting each task in smaller bits and solving each tasks in turn, gave the best runtime. Both Experiment 3 and 7 used this solution and has close runtimes
+We found that splitting each request in smaller bits and solving each request in turn, gave the best runtime. Both Experiment 3 and 7 used this solution and has close runtimes
