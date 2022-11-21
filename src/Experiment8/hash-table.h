@@ -27,4 +27,4 @@ bool hash_table_insert();
 hashLookup hash_table_lookup();
 //hash_solution *hash_table_lookup();
 void print_table();
-void test();
+void pushToHashTable();
