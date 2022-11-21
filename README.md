@@ -5,12 +5,17 @@ Our experiments got their own folder, with a source code file containing the nec
 ## Major components
 ### tcp-connection 
 Tasked with handling communication via TCP sockets. All functions related to recieving and sending information between the server and client can be found here.
+
 ### parse-request
-Takes the raw data from the client and parses it into a struct that the rest of our program works with.
+
+Takes the raw data from the client and parses it into a struct that the rest of our program works with. Calculates an urgency for the request by dividing its interval with its priority. This means that the lowest urgencies are most important, and this was introduced in case two requests would have intervals of different size but same priority. 
+
 ### solutions
 Saves already solved solutions in a list and gives a lookup function to search within said list.
-### priority.queue & fifo-queue
-Queues for tasks currently not assigned by event-handler
+
+### priority-queue
+
+Used to store received requests that are not getting solved yet. Implemented using a linked list, inserting elements after urgency, as explained above in *parse-request*.
 ### bruteforce
 Contains the bruteforce algorithm. It contains three different versions, depending on what experiment is being ran. The actual bruteforce part is the same for all of them, trying every possible answer until the right one is found.
 ### event-handler
