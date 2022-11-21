@@ -107,7 +107,7 @@ Considering that not all request are equal in that some are more important than 
 
 ## Setup
 ### Experiment 4
-Since C does not support classes like C++ or Java does, I had to use the similiar notion of `struct`s. I've created three: `fifo_queue`, `fifo_node` and `thread_pool`. The first represents a standard FIFO queue with push and pop operations. The second represents an element in said queue. Lastly the third represents the thread pool itself. A `thread_pool` contains a `fifo_queue` that the event thread pushes request-partitions to. A request-partition is a copy of a request, where the start and end variables are different, but still inside the original's interval. The event handler splits a request into 10*Thread_pool_size partitions. Originally they were just split into Thread_pool_size partition, but after getting some very high scores it was changed. Splitting into 10 times the thread count raises the guarantee that every thread has at least 10 partitions to go through. If every thread got one partition each, one could be done and then just wait until the others are too, but by having more partitions than threads, all threads would more likely than not have something to do.
+Since C does not support classes like C++ or Java does, The similiar notion of `struct`s was used instead. Three was created: `fifo_queue`, `fifo_node` and `thread_pool`. The first represents a standard FIFO queue with push and pop operations. The second represents an element in said queue. Lastly the third represents the thread pool itself. A `thread_pool` contains a `fifo_queue` that the event thread pushes request-partitions to. A request-partition is a copy of a request, where the start and end variables are different, but still inside the original's interval. The event handler splits a request into 10*Thread_pool_size partitions. Originally they were just split into Thread_pool_size partition, but after getting some very high scores it was changed. Splitting into 10 times the thread count raises the guarantee that every thread has at least 10 partitions to go through. If every thread got one partition each, one could be done and then just wait until the others are too, but by having more partitions than threads, all threads would more likely than not have something to do.
 
 One of the members in the `thread_pool` is an array of `pthread_t` elements. They all run the same work function where they wait while the pool's queue is empty, until it is not they pop a request-partition and bruteforce it. Since there is always one answer only one of the threads will find it, and it is responsible for sending the answer to the client, as well as emptying the queue of partitions that were not worked on. The other threads might see that an answer has been found and if they do they go back to checking the queue. The reason they only *might* see the answer will be explained further in experiment 6.
 
@@ -140,7 +140,7 @@ The score was significantly higher than the milestone, nearly 1.5 times higher. 
 ## Results (Exp. 6)
 
 ### Continuous feedback VM
-Experiment 6 was runned multiple times on the feedback VM, below is a table that shows the different score and the percentwise difference. The last column explains was done different in the run, compared to the one before.
+Experiment 6 was runned multiple times on the feedback VM, below is a table that shows the different score and the percentwise difference. The last column explains what was done different in the run, compared to the one before.
 
 | Git hash                                 | Score     | % compared to previous   | Implementation difference                                                            | % compared to milestone |
 | ---------------------------------------- | ----------| ------------------------ | ------------------------------------------------------------------------------------ | ----------------------- |
@@ -154,6 +154,22 @@ Experiment 6 was runned multiple times on the feedback VM, below is a table that
 
 At first urgency was used to divide the requests in a specific pool, but after removing this the score improved significantly. This is due to giving a request to the next available pool, which meant they were all working at all times. Another big improvement came from splitting the request into many more partitions than threads available. This helped ensure that all threads were working at all times. The last improvement came from increasing the pool sizes and adding a third pool. The lowest score came from having the smallest pool with the size of 8 (half of the logical cores the feedback VM had), medium at 16 (matches VM's logical core count) and big at 24 (1.5 times the VM's logical core count).
 It can be seen that at best the thread pool experiment is about 1/4 times slower than our milestone.
+
+### Local results
+While the experiment ended up failing (in terms of being worthy for the final solution) on the continuous feedback VM, there is something important to consider. The urgency check part of the experiment did not get to be used efficiently with the client configuration of the VM. Therefore `PRIO_LAMBDA` was changed to 0.09, in attempt of getting a more even distribution of priorities.
+
+The continuos feedback distributed like this:
+    Prio stats: 10 7 4 9 7 8 5 4 6 3 2 3 6 1 3 22
+While with the lower lambda value it became:
+    Prio stats: 79 17 3 1 0 0 0 0 0 0 0 0 0 0 0 0
+
+This was supposedly a more ideal situation for the experiment and gave the following result:
+
+| No urgency check | With urgency check   | Milestone   |
+| ---------------- | -------------------- | ----------- |
+| 321.625.153      | 972.423.043          | 491.207.239 |
+
+These are results are quite interesting. With no urgency check, which means that a request gets the next available pool, it got the lowest score, with milestone not that far behing, while urgency check was three times slower. The reason seems to be twofold: one is that the event-handler waits until the neccesarry pool is not busy, same argument as described in the VM results. Two is that the urgency intervals might need to be different. However at the point the test was executed it was clear that the experiment would not be a part of the final solution, so the project had little to gain from improving this.
 
 ## Conclusion
 In conclusion the thread pool experiments seems to indicate that it is slower to utilize pools to work on multiple requests, rather than just using all possible threads on bruteforcing a single request. I.e. it seems to be faster to only work on one request at a time, rather than one multiple. The reason seems that a lot of time is used on handling the concurrency of the pools, i.e. locking and unlocking mutexes and waiting for signals. Some time also has to be used on pushing and popping onto the different queues, which in my implmentation also invovles allocating and freeing memory on the heap. While improvements could still have been made, such as allowing the event handler to push to a busy pool's queue, it did not seem worth it to implement it since other experiments seemed more viable to be a part of the final solution.
