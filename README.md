@@ -163,7 +163,7 @@ It can be seen that at best the thread pool experiment is about 1/4 times slower
 ## Conclusion
 In conclusion the thread pool experiments seems to indicate that it is slower to utilize pools to work on multiple requests, rather than just using all possible threads on bruteforcing a single request. I.e. it seems to be faster to only work on one request at a time, rather than one multiple. The reason seems that a lot of time is used on handling the concurrency of the pools, i.e. locking and unlocking mutexes and waiting for signals. Some time also has to be used on pushing and popping onto the different queues, which in my implmentation also invovles allocating and freeing memory on the heap. While improvements could still have been made, such as allowing the event handler to push to a busy pool's queue, it did not seem worth it to implement it since other experiments seemed more viable to be a part of the final solution.
 
-# Experiment 5 and 7 - Split request into threads
+# Experiment 5 and 7 - Split request into threads - s204484
 
 ## Definition and Motivation
 
@@ -238,7 +238,7 @@ Since optimizations are done towards solving 1000 requests and not 100 requests,
 
 ## Conclusion
 
-Experiment 5a was slower than the milestone and Experiment 5b and Experiment 7 were faster than the milestone. When comparing Experiment 5b and Experiment 7 to the currently fastest implementation (Experiment 3), Experiment 5b was faster. This was only case, however, when solving 100 requests and not when solving 1000 requests. Since optimizations are done to improve the time it takes to solve 1000 requests, this means that neither Experiment 5a, Experiment 5b or Experiment 7, will be part of the final version.
+Experiment 5a was slower than the milestone and Experiment 5b and Experiment 7 were faster than the milestone. When comparing Experiment 5b and Experiment 7 to the currently fastest implementation (Experiment 3), Experiment 5b was faster. This was only case, however, when solving 100 requests and not when solving 1000 requests. Since optimizations are done to improve the time it takes to solve 1000 requests, it means that neither Experiment 5a, Experiment 5b or Experiment 7 will be part of the final version.
 
 # Final 
 
