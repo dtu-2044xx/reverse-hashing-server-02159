@@ -60,12 +60,5 @@ obj/final.o: src/Final/final.c src/Final/final.h
 obj/bruteforceFinal.o: src/Final/bruteforceFinal.c src/Final/bruteforceFinal.h
 	gcc -c src/Final/bruteforceFinal.c -o $@
 
-
-
 clean:
 	rm obj/* server
-
-test:
-	server & ./run-client.sh > tests/output.txt
-	killall server
-	./tests/test.sh
