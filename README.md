@@ -31,7 +31,18 @@ in our benchmark, we have implemented the following
  - A simple multithreading, where each SHA is proccessed on it's own thread.
 
 Our results on the DTU server was 
-46912712,49209078,50843354,51029900,49505678,49152505,50004891,49429497,47067762,49350624
+| Git hash                                 | Score    |
+| ---------------------------------------- | -------- |
+| 9303c4d7352d8b2e3b984005383600f6c609d55f | 46912712 |
+| 9303c4d7352d8b2e3b984005383600f6c609d55f | 49209078 | 
+| 582e0c58789771ef6d543a6a8828609bda25ed63 | 50843354 |
+| 582e0c58789771ef6d543a6a8828609bda25ed63 | 51029900 |
+| 582e0c58789771ef6d543a6a8828609bda25ed63 | 49505678 | 
+| 582e0c58789771ef6d543a6a8828609bda25ed63 | 49152505 |
+| 582e0c58789771ef6d543a6a8828609bda25ed63 | 50004891 | 
+| 582e0c58789771ef6d543a6a8828609bda25ed63 | 49429497 |
+| 582e0c58789771ef6d543a6a8828609bda25ed63 | 47067762 |
+| 582e0c58789771ef6d543a6a8828609bda25ed63 | 49350624 |
 average : 49.250.600
 
 # Experiment 1 - Splitting each task into small bits, solving one SHA at a time (S204436)
@@ -106,7 +117,7 @@ Local average: 3.418.029
 Both the results from the DTU server and the local results, show a significant speedup when busy waiting is handled with a semaphore. 
 
 
-# Experiment 4 and 6 (s204490) (WIP)
+# Experiment 4 and 6 (s204490)
 ## Motivation
 Considering that not all request are equal in that some are more important than others. It seems reasonable to allocate more ressources to bruteforce a request with higher *urgency* than one with a lower one. This could be done by utilizing thread pools, a collection of threads that run the same work function. By creating 2-3 thread pools, of different sizes, they could each be responsible for certain intervals of urgency. A large pool would handle high urgency while a small pool would handle low urgency. This should ensure that high urgency request has more threads working on it, which should mean faster bruteforcing, and thereby sending a result back faster. The major challenge would be to implement a thread pool interface, since the `pthread` library does not have a standard implementation for it. Another challenge is to determine the sizes and how to dedicate a pool to an urgency interval.
 
@@ -130,7 +141,7 @@ Another possible improvement the thread pool experiment could have gotten was al
 
 ### Client configuaration
 The majority of the tests were using the continuous feedback configuration.
-Later another configuration was used that was identical except for the `PRIO_LAMBDA` variable being changd to `0.09`. This was to get a more even distribution of priorites. This configuration was only used with experiment 6.
+Later another configuration was used that was identical except for the `PRIO_LAMBDA` variable being changd to `0.09`. This was to get a more even distribution of priorites. This configuration was only used with experiment 6. This was executed on the given Vagrant VM, set to 4 cores. The PC's CPU had 4 cores with 2 threads each and has 16 GB of RAM.
 
 ## Results (Exp. 4)
 This experiment was runned once on the continuous feedback VM, and the result was:
