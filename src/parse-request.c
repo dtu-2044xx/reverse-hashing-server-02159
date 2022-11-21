@@ -20,7 +20,7 @@ struct node parse_request(char request[PACKET_REQUEST_SIZE]) {
 
     uint8_t priority;
     memcpy(&priority, (request+PACKET_REQUEST_PRIO_OFFSET), sizeof(uint8_t));
-    req.urgency = req.start <= req.end ? (req.end - (req.start - 1)) / (priority) : (req.start - (req.end - 1)) / (priority); // the smaller the priority, the more important it is to solve the request fast. Adding one to priority in case it is zero
+    req.urgency = req.start <= req.end ? (req.end - (req.start - 1)) / (priority) : (req.start - (req.end - 1)) / (priority); // low urgencies are more important than large urgencies
 
     return req;
 }
