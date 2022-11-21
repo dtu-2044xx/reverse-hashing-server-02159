@@ -62,11 +62,8 @@ This experiment was runned on the continuous feedback VM, and the result was:
 | Git hash                                 | Score       | % reduction compared to milestone |
 | ---------------------------------------- | ----------- | --------------------------------- |
 | 36b552efacdb2be9d814d927028803602e4e5d2c | 18.390.134  |   62.66 %                         |
-| ---------------------------------------- | ----------- | --------------------------------- |
 | e6f02935c5394dbf0a5bf7ae662b7ae0b5d712c4 | 19.332.084  |   60.75 %                         |
-| ---------------------------------------- | ----------- | --------------------------------- |
 | a25063445783061980db46dfd684b61825a14873 | 18.465.572  |   62.51 %                         |
-| ---------------------------------------- | ----------- | --------------------------------- |
 | a66650e908af12d237e635abdf39dc65155d6b63 | 18.296.565  |   62.85 %                         |
 
 Average: 18.621.089 
@@ -125,11 +122,8 @@ DTU server results:16680477,17184708,16348012
 | Git hash                                 | Score       | % reduction compared to Experiment 1 |
 | ---------------------------------------- | ----------- | ------------------------------------- |
 | 6e87a31e38c4cb67cf52fbf0d0522f0a9daac6fa | 16680477    |   10.42 %                             |
-| ---------------------------------------- | ----------- | ------------------------------------- |
 | 37f568e44be6fe8d4fbcae01f31c75f66a84fe31 | 17184708    |   7.71  %                             |
-| ---------------------------------------- | ----------- | ------------------------------------- |
 | 9af7cc7526c46e71ad96a109f71f67e2c58f4347 | 16348012    |   12,21 %                             |
-| ---------------------------------------- | ----------- | ------------------------------------- |
 
 Average: 16737732
 Reduction: (1-(16.737.732/18.621.089) *100%=10.1 %
@@ -322,9 +316,12 @@ Similary a few optimizations to experiment3 where we used to copy the request ea
 
 ## Result
 
+We got to send the final version to the continuous feedback VM, although without experiment 8 included.
+
 | Git hash                                 | Score       | % reduction compared to Experiment 3 |
 | ---------------------------------------- | ----------- | ------------------------------------- |
 | c0ea38dec45d2dcf09c5773e12a18af91f8539f9 | 15278678    |   8.72 %                              |
+
 
 ## Conclusion
 We found that splitting each request in smaller bits and solving these bits until the answer is found, gave the best runtime overall, which was done in Experiment 3. For a smaller amount of requests, however, it seems like it could be faster to split the request into a set thread count, which was done in Experiment 5 and Experiment 7. Why the result differs depending on the amount of requests, is uncertain. Since the goal is 500 requests, the final version is based upon Experiment 3 using the improvements found in Experiment 8, when looking if a request has been solved already.
