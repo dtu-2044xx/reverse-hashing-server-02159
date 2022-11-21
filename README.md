@@ -198,9 +198,9 @@ It can be seen that at best the thread pool experiment is about 1/4 times slower
 While the experiment ended up failing (in terms of being worthy for the final solution) on the continuous feedback VM, there is something important to consider. The urgency check part of the experiment did not get to be used efficiently with the client configuration of the VM. Therefore `PRIO_LAMBDA` was changed to 0.09, in attempt of getting a more even distribution of priorities.
 
 The continuos feedback distributed like this:
-    Prio stats: 10 7 4 9 7 8 5 4 6 3 2 3 6 1 3 22
-While with the lower lambda value it became:
     Prio stats: 79 17 3 1 0 0 0 0 0 0 0 0 0 0 0 0
+While with the lower lambda value it became:
+    Prio stats: 10 7 4 9 7 8 5 4 6 3 2 3 6 1 3 22
 
 This was supposedly a more ideal situation for the experiment and gave the following result:
 
