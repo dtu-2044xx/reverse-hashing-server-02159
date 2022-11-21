@@ -31,6 +31,7 @@ in our benchmark, we have implemented the following
  - A simple multithreading, where each SHA is proccessed on it's own thread.
 
 Our results on the DTU server was 
+
 | Git hash                                 | Score    |
 | ---------------------------------------- | -------- |
 | 9303c4d7352d8b2e3b984005383600f6c609d55f | 46912712 |
@@ -43,7 +44,8 @@ Our results on the DTU server was
 | 582e0c58789771ef6d543a6a8828609bda25ed63 | 49429497 |
 | 582e0c58789771ef6d543a6a8828609bda25ed63 | 47067762 |
 | 582e0c58789771ef6d543a6a8828609bda25ed63 | 49350624 |
-average : 49.250.600
+
+Average : 49.250.600
 
 # Experiment 1 - Splitting each task into small bits, solving one SHA at a time (S204436)
 ## Motivation
@@ -180,15 +182,15 @@ The score was significantly higher than the milestone, nearly 1.5 times higher. 
 ### Continuous feedback VM
 Experiment 6 was runned multiple times on the feedback VM, below is a table that shows the different score and the percentwise difference. The last column explains what was done different in the run, compared to the one before.
 
-| Git hash                                 | Score     | % compared to previous   | Implementation difference                                                            | % compared to milestone |
-| ---------------------------------------- | ----------| ------------------------ | ------------------------------------------------------------------------------------ | ----------------------- |
-| b97e0fee5858dee9c63613e9419c723a6eb07f9f | 287332592 | 0%                       | Thread sync with semaphoes, big pool size = 8, medium pool size = 4                  | -483.41%                |
-| 9ed4b97b849fa38fabd990d685c6394d17184a67 | 173121752 | 39.75%                   | Big pool size = 4, medium pool size = 2                                              | -251.51%                |
-| 82df253c43a5c4e83991497caea3b3ed7bffd23c | 237288273 | -37.06%                  | Big pool size = 32, medium pool size = 16, lookup table is utilized                  | -381.80%                |
-| 4e145165060c4c76123937c0e23c3d01bcc95185 | 165823591 | 30.12%                   | Removed urgency check so that all threads are working                                | -236.69%                |
-| 6d9ab222c0224c6001e4056bd1caeade82c5d903 | 64932526  | 60.84%                   | Big pool size = 16, medium pool size = 8, request split into 10\*pool_size partitions | -31.84%                |
-| ef695762c4109d8c84dfcc36d1564caf65aad82f | 62472193  | 3.79%                    | Big pool size = 24, medium pool size = 16, small pool size = 8 (Added third pool)    | -26.85%                 |
-| 06f58a56b0dcba22e97945c19169970ee5082b5b | 64331494  | -2.98%                   | Big pool size = 32, medium pool size = 24, small pool size = 16                      | -30.62%                 |
+| Git hash                                 | Score     | % reduction compared to above | Implementation difference                                                            | % compared to milestone |
+| ---------------------------------------- | ----------| ----------------------------- | ------------------------------------------------------------------------------------ | ----------------------- |
+| b97e0fee5858dee9c63613e9419c723a6eb07f9f | 287332592 | 0%                            | Thread sync with semaphoes, big pool size = 8, medium pool size = 4                  | -483.41%                |
+| 9ed4b97b849fa38fabd990d685c6394d17184a67 | 173121752 | 39.75%                        | Big pool size = 4, medium pool size = 2                                              | -251.51%                |
+| 82df253c43a5c4e83991497caea3b3ed7bffd23c | 237288273 | -37.06%                       | Big pool size = 32, medium pool size = 16, lookup table is utilized                  | -381.80%                |
+| 4e145165060c4c76123937c0e23c3d01bcc95185 | 165823591 | 30.12%                        | Removed urgency check so that all threads are working                                | -236.69%                |
+| 6d9ab222c0224c6001e4056bd1caeade82c5d903 | 64932526  | 60.84%                        | Big pool size = 16, medium pool size = 8, request split into 10\*pool_size partitions| -31.84%                 |
+| ef695762c4109d8c84dfcc36d1564caf65aad82f | 62472193  | 3.79%                         | Big pool size = 24, medium pool size = 16, small pool size = 8 (Added third pool)    | -26.85%                 |
+| 06f58a56b0dcba22e97945c19169970ee5082b5b | 64331494  | -2.98%                        | Big pool size = 32, medium pool size = 24, small pool size = 16                      | -30.62%                 |
 
 At first urgency was used to divide the requests in a specific pool, but after removing this the score improved significantly. This is due to giving a request to the next available pool, which meant they were all working at all times. Another big improvement came from splitting the request into many more partitions than threads available. This helped ensure that all threads were working at all times. The last improvement came from increasing the pool sizes and adding a third pool. The lowest score came from having the smallest pool with the size of 8 (half of the logical cores the feedback VM had), medium at 16 (matches VM's logical core count) and big at 24 (1.5 times the VM's logical core count).
 It can be seen that at best the thread pool experiment is about 1/4 times slower than our milestone.
@@ -261,7 +263,7 @@ The following table shows the average score for 100 requests depending on the am
 | 24                       | 3,113,130     | 38,054,583/129,185,503* | 4,325,706/27,505,851* | 2,630,412     |
 | 32                       | 3,555,118     | 37,260,787              | 14,415,404            | 3,651,868     |
 
-\* Score on the VM. Due to time constraints, Experiment 7 has not been run on the VM.
+\* Score on the VM. The git hash for Experiment 5a is 306a4f0a9e861ef9c67fec5870d621b4f12a1467 and for Experiment 5b it is f946f0fb8ed58af599370290b2cd1fa3cef35c04. Due to time constraints, Experiment 7 has not been run on the VM.
 
 The results in the table mostly make sense. Experiment 5b gets faster when increasing the amount of threads until a certain point. This is reasonable, since it has to create and cancel the amount of threads for each request, so it makes sense that more threads will make it faster when utilizing more processors, until the amount gets so large where it simply just adds overhead for creating and cancelling the threads. Comparing this to Experiment 7, where the threads are not created and cancelled for each request, the score also does not get much higher when increasing the amount of threads, since there is not the same overhead, but also no increase since there are still more threads than processors. Considering how Experiment 5a and Experiment 5b are identical, except that Experiment 5b has an extra check in each iteration of the brute-force algorithm, it would have sense that Experiment 5a was a bit faster than Experiment 5b for a single thread, however, which is not the case.
 
