@@ -295,9 +295,9 @@ Experiment 5a was slower than the milestone and Experiment 5b and Experiment 7 w
 ## Motivation
 From all our experiments, we want to implement the best performing server possible. 
 ## Setup
-Experiment3 gave us the best baseline for the final implementation although experiment 5 were faster for the milestone. 
+Experiment 3 gave us the best baseline for the final implementation, although Experiment 5b and Experiment 7 ware faster when solving 100 requests instead of 1,000.
 
-The final solution also uses an improved bruteforce found in the final folder as bruteforceFinal.c
+The final solution uses an improved bruteforce found in the final folder as bruteforceFinal.c
 It is improved by removing inner memcpy and instead using a void pointer. The memcmp used for checking the hash, is only run after the first three parts of the hash, have been checked individually, also reducing the runtime.
 
 ## Result
@@ -307,4 +307,4 @@ It is improved by removing inner memcpy and instead using a void pointer. The me
 | c0ea38dec45d2dcf09c5773e12a18af91f8539f9 | 15278678    |   8.72 %                              |
 
 ## Conclusion
-We found that splitting each request in smaller bits and solving each request in turn, gave the best runtime. Both Experiment 3 and 7 used this solution and has close runtimes
+We found that splitting each request in smaller bits and solving these bits until the answer is found, gave the best runtime overall, which was done in Experiment 3. For a smaller amount of requests, however, it seems like it could be faster to split the request into a given threads instead, which was done in Experiment 5 and Experiment 7. Why the result differs depending on the amount of requests, is uncertain. Since the goal is 1000 requests, the final version is based upon Experiment 3 using the improvements found in Experiment 8, when looking if a request has been solved already.
