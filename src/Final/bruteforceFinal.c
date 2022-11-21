@@ -29,7 +29,7 @@ int bruteforceFinal(struct node* node) {
                 if (hash[2] == node->hash[2]) {    // Compare the resulting hash with the received one. Break loop iff they are equal.
            
                     if ((memcmp(hash, node->hash, SHA256_DIGEST_LENGTH)) == 0) {    // Compare the resulting hash with the received one. Break loop iff they are equal.
-                        pushSolution(node->hash, answer); //send solution to index.
+                        pushToHashTable(node->hash, answer); //send solution to index.
                         send_response(answer, node->socket); //send responce to client, through tcp_connection.h
                         return 1;
                     }

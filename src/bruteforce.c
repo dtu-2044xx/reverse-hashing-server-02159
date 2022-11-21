@@ -119,7 +119,7 @@ int bruteforce(struct node* node) {
         // Compare the resulting hash with the received one. Break loop iff they are equal.
         if ((memcmp(hash, node->hash, SHA256_DIGEST_LENGTH)) == 0) {
             #if (EXPERIMENT==8)
-                test((*node).hash, answer);
+                pushToHashTable((*node).hash, answer);
             #else
                 pushSolution(node->hash, answer);
             #endif

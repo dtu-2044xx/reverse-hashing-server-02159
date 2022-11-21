@@ -46,18 +46,8 @@ hashLookup hash_table_lookup (uint8_t *hash_value) {
 	return answer;
 }
 
-/*
-hash_solution *hash_table_lookup (uint8_t *hash_value) {
-	int index = hash(hash_value);
-	hash_solution *tmp = hash_table[index];
-	while(tmp != NULL && memcmp(tmp->hash_value, hash_value, SHA256_DIGEST_LENGTH) != 0) {
-		tmp = tmp->next;
-	}
-	return tmp;
-}
-*/
 
-void test(uint8_t hashIn[SHA256_DIGEST_LENGTH], uint64_t value){
+void pushToHashTable(uint8_t hashIn[SHA256_DIGEST_LENGTH], uint64_t value){
 	if(!initialized){
 		init_hash_table();
 		initialized = true;

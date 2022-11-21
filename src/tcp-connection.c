@@ -67,7 +67,7 @@ void *listener(void* port){
         req= parse_request(recvMsg);
         
         //Check if we have already done this SHA
-        #if (EXPERIMENT == 8)
+        #if (EXPERIMENT >= 8)
             hashLookup result;
             result=hash_table_lookup(req.hash);
         #else
