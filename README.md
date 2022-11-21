@@ -288,7 +288,7 @@ Experiment 5a was slower than the milestone and Experiment 5b and Experiment 7 w
 # Eksperiment 8 - Hash Table - s204480
 
 ## Motivation
-Using a linked list to store hashes and corresponding solutions a new request can be solved in $O(n)$ time if the hash has already been solved once by bruteforce. Experiment 8 test if the implementation of a hash table with $O(1)$ lookup time gives a noticeable performance improvement. 
+Using a linked list to store hashes and corresponding solutions a new request can be solved in linear time if the hash has already been solved once by bruteforce. Experiment 8 test if the implementation of a hash table with constant lookup time gives a noticeable performance improvement. 
 
 ## Setup
 The hash table is an array of structs containing the hash, the solution, and a pointer to a possible next struct. A simple hash function computes the given key, the SHA256 generated hash value, into an index of the hash table array. It is a imperfect hash function and hash collisions are accommodated using linked list to store multiple keys assigned to the same index. To insert a new hash with its solution into the hash table, the two values are stored in the aforementioned struct and the key is send to the hash function to determine the index where the struct is to be placed in the array.  
@@ -301,7 +301,7 @@ The hash table is an array of structs containing the hash, the solution, and a p
 | 4a0938569ac6ccbc6218253f8c7b84a7c622c6c6 | 40396849 | 17.98 %                         |
 
 ## Conclusion
-Eksperiment 8 was faster than the milestone by almost 18 %. 
+Eksperiment 8 was faster than the milestone by almost 18 %. A comperison of final implemnted with linked list and final implemented with hash table was also made. The differnce is minor but seems to be tiny bit faster. Hash table will therefore be a part of final.
 
 # Final 
 
