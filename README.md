@@ -239,7 +239,7 @@ The following table shows the average score for 100 requests depending on the am
 | 24                       | 3,113,130     | 38,054,583/129,185,503* | 4,325,706/27,505,851* | 2,630,412     |
 | 32                       | 3,555,118     | 37,260,787              | 14,415,404            | 3,651,868     |
 
-\* Score on the VM. Due to time constraints, Experiment 7 has not been run on the VM.
+\* Score on the VM. The git hash for Experiment 5a is 306a4f0a9e861ef9c67fec5870d621b4f12a1467 and for Experiment 5b it is f946f0fb8ed58af599370290b2cd1fa3cef35c04. Due to time constraints, Experiment 7 has not been run on the VM.
 
 The results in the table mostly make sense. Experiment 5b gets faster when increasing the amount of threads until a certain point. This is reasonable, since it has to create and cancel the amount of threads for each request, so it makes sense that more threads will make it faster when utilizing more processors, until the amount gets so large where it simply just adds overhead for creating and cancelling the threads. Comparing this to Experiment 7, where the threads are not created and cancelled for each request, the score also does not get much higher when increasing the amount of threads, since there is not the same overhead, but also no increase since there are still more threads than processors. Considering how Experiment 5a and Experiment 5b are identical, except that Experiment 5b has an extra check in each iteration of the brute-force algorithm, it would have sense that Experiment 5a was a bit faster than Experiment 5b for a single thread, however, which is not the case.
 
